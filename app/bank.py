@@ -1,4 +1,5 @@
 import json
+from datetime import date, timedelta
 import re
 import sqlite3
 from pathlib import Path
@@ -94,3 +95,27 @@ def verify(customer_id, answer, attempt, db_path=DB_PATH):
     if not r:
         return "failed"
     return "verified" if _norm_answer(answer) == _norm_answer(r["answer"]) else "failed"
+
+
+INTENTS = ("enable_intl_transactions", "block_card", "raise_card_limit")
+POLICIES = json.loads((DATA_DIR / "policies.json").read_text(encoding="utf-8"))
+
+
+def get_policy(intent):
+    return POLICIES.get(intent)
+
+
+def check_eligibility(intent, customer, today=None):
+    today = today or date.today()
+    status = customer["card"]["status"]
+    if intent == "block_card":
+        if status == "blocked":
+            return {"eligible": False, "reasons": ["✗ Card already blocked"]}
+        return {"eligible": True, "reasons": [f"✓ Card is {status} — block immediately"]}
+    checks = [(status == "active", "Card is active" if status == "active" else f"Card is {status}"),
+              (customer["kyc_complete"], "KYC complete" if customer["kyc_complete"] else "KYC incomplete")]
+    if intent == "raise_card_limit":
+        old = date.fromisoformat(customer["account_opened"]) + timedelta(days=183) <= today
+        checks.append((old, "Account is 6 months old" if old else "Account is less than 6 months old"))
+    return {"eligible": all(ok for ok, _ in checks),
+            "reasons": [("✓ " if ok else "✗ ") + text for ok, text in checks]}

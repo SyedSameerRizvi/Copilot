@@ -48,3 +48,50 @@ def test_verify(db):
 
 def test_mask_cnic():
     assert mask_cnic("42101-1234567-1") == "•••••-•••••••-1"
+
+
+from datetime import date
+
+from app.bank import check_eligibility, get_policy
+
+TODAY = date(2026, 12, 15)
+ALI, AYESHA, BILAL, BLOCKED = "4210112345671", "3520276543212", "6110124681353", "3520199887765"
+
+
+def test_intl_eligible(db):
+    r = check_eligibility("enable_intl_transactions", find_customer(ALI, db), TODAY)
+    assert r["eligible"] is True
+    assert "✓ Card is active" in r["reasons"] and "✓ KYC complete" in r["reasons"]
+
+
+def test_intl_blocked_card(db):
+    r = check_eligibility("enable_intl_transactions", find_customer(BLOCKED, db), TODAY)
+    assert r["eligible"] is False and "✗ Card is blocked" in r["reasons"]
+
+
+def test_block_card_active(db):
+    assert check_eligibility("block_card", find_customer(AYESHA, db), TODAY)["eligible"] is True
+
+
+def test_block_card_already_blocked(db):
+    r = check_eligibility("block_card", find_customer(BLOCKED, db), TODAY)
+    assert r["eligible"] is False and "✗ Card already blocked" in r["reasons"]
+
+
+def test_limit_new_account(db):
+    r = check_eligibility("raise_card_limit", find_customer(BILAL, db), TODAY)
+    assert r["eligible"] is False
+    assert any("6 months" in x for x in r["reasons"])
+
+
+def test_limit_new_account_through_program_end(db):  # demo must stay "not eligible" until 30 Apr 2027
+    assert check_eligibility("raise_card_limit", find_customer(BILAL, db), date(2027, 4, 30))["eligible"] is False
+
+
+def test_limit_old_account(db):
+    assert check_eligibility("raise_card_limit", find_customer(ALI, db), TODAY)["eligible"] is True
+
+
+def test_get_policy():
+    assert get_policy("block_card")["agent_action"]
+    assert get_policy("unknown") is None

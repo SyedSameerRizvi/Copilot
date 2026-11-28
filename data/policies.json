@@ -1,0 +1,20 @@
+{
+  "enable_intl_transactions": {
+    "title": "Enable international transactions",
+    "policy": "International (overseas and online foreign-currency) usage can be enabled on an active debit card once the customer is verified and KYC is complete. It can be enabled for a fixed period or until turned off. Remind the customer that foreign transactions carry a currency conversion fee.",
+    "next_questions": ["Kitne din ke liye enable karna hai?", "Kaun se mulk mein use karenge?"],
+    "agent_action": "Enable in Card Management → International usage."
+  },
+  "block_card": {
+    "title": "Block lost or stolen card",
+    "policy": "A lost or stolen card must be blocked immediately once the caller is verified. Blocking is permanent; a replacement card is issued to the registered address. Transactions made before the block can be disputed separately.",
+    "next_questions": ["Card aakhri dafa kab aur kahan use kiya tha?", "Kya koi transaction aisi hai jo aap ne nahi ki?"],
+    "agent_action": "Block in Card Management → Block card (lost/stolen), then order a replacement."
+  },
+  "raise_card_limit": {
+    "title": "Raise daily card limit",
+    "policy": "The daily limit can be raised only on an active card, for an account at least 6 months old, with KYC complete. New accounts must wait until they reach 6 months.",
+    "next_questions": ["Aapko kitni limit chahiye?", "Yeh limit kis wajah se chahiye?"],
+    "agent_action": "Update in Card Management → Limits. If not eligible, explain the reason and offer a callback when eligible."
+  }
+}

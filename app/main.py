@@ -15,8 +15,8 @@ from app.llm import summarize
 ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = ROOT / "static"
 CALLS_DIR = ROOT / "calls"
-SCENARIOS = {p.stem: json.loads(p.read_text(encoding="utf-8"))
-             for p in sorted((DATA_DIR / "scenarios").glob("*.json"))}
+SCENARIOS = {sid: json.loads((DATA_DIR / "scenarios" / f"{sid}.json").read_text(encoding="utf-8"))
+             for sid in ("intl_transactions", "lost_card", "card_limit")}  # demo order
 
 init_db(DB_PATH, SEED_PATH)
 app = FastAPI(title="Demo Bank Copilot")

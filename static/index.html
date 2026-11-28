@@ -1,1 +1,66 @@
-<!doctype html><title>Copilot</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Bank Copilot</title>
+  <link rel="icon" href="/static/logo.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="brand">
+      <img src="/static/logo.png" alt="" width="32" height="32">
+      <span><strong>Copilot</strong> · Demo Bank</span>
+    </div>
+    <div class="controls">
+      <label class="sr-only" for="scenario">Scenario</label>
+      <select id="scenario"></select>
+      <button id="start" class="primary">▶ Start call</button>
+      <button id="reset">⟲ Reset</button>
+    </div>
+    <div class="live">
+      <span class="dot" aria-hidden="true"></span><span class="live-label">LIVE</span>
+      <span id="timer">00:00</span>
+      <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <main class="grid">
+    <section class="panel transcript-panel">
+      <h2>Live transcript</h2>
+      <div id="transcript" class="transcript" aria-live="polite">
+        <p class="placeholder">Pick a scenario and press Start call.</p>
+      </div>
+    </section>
+
+    <div class="cards">
+      <section id="summary" class="card summary" hidden>
+        <h2>Call summary</h2>
+        <ul id="summary-list"></ul>
+        <p id="saved" class="saved"></p>
+      </section>
+      <section id="card-customer" class="card">
+        <h2><span class="num">1</span>Customer <span class="badge"></span></h2>
+        <div class="body"></div>
+      </section>
+      <section id="card-security" class="card">
+        <h2><span class="num">2</span>Security check <span class="badge"></span></h2>
+        <div class="body"></div>
+      </section>
+      <section id="card-request" class="card">
+        <h2><span class="num">3</span>Request <span class="badge"></span></h2>
+        <div class="body"></div>
+      </section>
+      <section id="card-policy" class="card">
+        <h2><span class="num">4</span>Policy &amp; next steps <span class="badge"></span></h2>
+        <div class="body"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

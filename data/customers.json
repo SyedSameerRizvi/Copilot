@@ -1,0 +1,534 @@
+[
+  {
+    "id": "C001",
+    "name": "Ali Raza",
+    "cnic": "42101-1234567-1",
+    "city": "Karachi",
+    "phone": "0300-1234567",
+    "account_opened": "2019-03-14",
+    "kyc_complete": true,
+    "card": {
+      "last4": "4821",
+      "type": "Gold",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 100000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Shabana Raza"
+      },
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Rashid Raza"
+      },
+      {
+        "question": "Aap kis shehar mein paida hue?",
+        "answer": "Hyderabad"
+      }
+    ]
+  },
+  {
+    "id": "C002",
+    "name": "Ayesha Khan",
+    "cnic": "35202-7654321-2",
+    "city": "Lahore",
+    "phone": "0321-7654321",
+    "account_opened": "2021-07-02",
+    "kyc_complete": true,
+    "card": {
+      "last4": "1937",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Imran Khan"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Nadia Khan"
+      }
+    ]
+  },
+  {
+    "id": "C003",
+    "name": "Bilal Ahmed",
+    "cnic": "61101-2468135-3",
+    "city": "Islamabad",
+    "phone": "0333-2468135",
+    "account_opened": "2026-11-15",
+    "kyc_complete": true,
+    "card": {
+      "last4": "5502",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Farzana Ahmed"
+      },
+      {
+        "question": "Aapke pehle school ka naam kya tha?",
+        "answer": "City School"
+      }
+    ]
+  },
+  {
+    "id": "C004",
+    "name": "Sana Malik",
+    "cnic": "42201-3344556-4",
+    "city": "Karachi",
+    "phone": "0301-3344556",
+    "account_opened": "2018-05-20",
+    "kyc_complete": true,
+    "card": {
+      "last4": "7710",
+      "type": "Platinum",
+      "status": "active",
+      "intl_enabled": true,
+      "daily_limit_pkr": 250000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Tariq Malik"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Rubina Malik"
+      }
+    ]
+  },
+  {
+    "id": "C005",
+    "name": "Usman Tariq",
+    "cnic": "35201-9988776-5",
+    "city": "Lahore",
+    "phone": "0322-9988776",
+    "account_opened": "2020-01-11",
+    "kyc_complete": true,
+    "card": {
+      "last4": "3021",
+      "type": "Gold",
+      "status": "blocked",
+      "intl_enabled": false,
+      "daily_limit_pkr": 100000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Kausar Tariq"
+      },
+      {
+        "question": "Aap kis shehar mein paida hue?",
+        "answer": "Multan"
+      }
+    ]
+  },
+  {
+    "id": "C006",
+    "name": "Hira Siddiqui",
+    "cnic": "42301-5566778-6",
+    "city": "Karachi",
+    "phone": "0302-5566778",
+    "account_opened": "2022-09-03",
+    "kyc_complete": false,
+    "card": {
+      "last4": "6634",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Naeem Siddiqui"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Saima Siddiqui"
+      }
+    ]
+  },
+  {
+    "id": "C007",
+    "name": "Faisal Qureshi",
+    "cnic": "37405-1122334-7",
+    "city": "Rawalpindi",
+    "phone": "0334-1122334",
+    "account_opened": "2017-11-27",
+    "kyc_complete": true,
+    "card": {
+      "last4": "9145",
+      "type": "Gold",
+      "status": "expired",
+      "intl_enabled": false,
+      "daily_limit_pkr": 100000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Parveen Qureshi"
+      },
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Aslam Qureshi"
+      },
+      {
+        "question": "Aapke pehle school ka naam kya tha?",
+        "answer": "Beaconhouse"
+      }
+    ]
+  },
+  {
+    "id": "C008",
+    "name": "Mehwish Ali",
+    "cnic": "35202-4455667-8",
+    "city": "Lahore",
+    "phone": "0323-4455667",
+    "account_opened": "2023-02-14",
+    "kyc_complete": true,
+    "card": {
+      "last4": "2288",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Zahid Ali"
+      },
+      {
+        "question": "Aap kis shehar mein paida hue?",
+        "answer": "Sialkot"
+      }
+    ]
+  },
+  {
+    "id": "C009",
+    "name": "Hamza Sheikh",
+    "cnic": "42101-7788990-9",
+    "city": "Karachi",
+    "phone": "0300-7788990",
+    "account_opened": "2016-06-30",
+    "kyc_complete": true,
+    "card": {
+      "last4": "5013",
+      "type": "Platinum",
+      "status": "blocked",
+      "intl_enabled": true,
+      "daily_limit_pkr": 250000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Nasreen Sheikh"
+      },
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Javed Sheikh"
+      }
+    ]
+  },
+  {
+    "id": "C010",
+    "name": "Zainab Hussain",
+    "cnic": "61101-3355779-0",
+    "city": "Islamabad",
+    "phone": "0335-3355779",
+    "account_opened": "2024-04-08",
+    "kyc_complete": false,
+    "card": {
+      "last4": "8402",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Akbar Hussain"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Shazia Hussain"
+      }
+    ]
+  },
+  {
+    "id": "C011",
+    "name": "Omar Farooq",
+    "cnic": "33100-2244668-1",
+    "city": "Faisalabad",
+    "phone": "0306-2244668",
+    "account_opened": "2019-10-19",
+    "kyc_complete": true,
+    "card": {
+      "last4": "1166",
+      "type": "Gold",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 100000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Yasmeen Farooq"
+      },
+      {
+        "question": "Aapke pehle school ka naam kya tha?",
+        "answer": "Divisional Public School"
+      }
+    ]
+  },
+  {
+    "id": "C012",
+    "name": "Fatima Noor",
+    "cnic": "42201-6677889-2",
+    "city": "Karachi",
+    "phone": "0303-6677889",
+    "account_opened": "2021-12-01",
+    "kyc_complete": true,
+    "card": {
+      "last4": "4590",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": true,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Noor Muhammad"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Sajida Noor"
+      }
+    ]
+  },
+  {
+    "id": "C013",
+    "name": "Ahmed Butt",
+    "cnic": "34101-8899001-3",
+    "city": "Gujranwala",
+    "phone": "0307-8899001",
+    "account_opened": "2015-08-15",
+    "kyc_complete": true,
+    "card": {
+      "last4": "3377",
+      "type": "Gold",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 100000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Razia Butt"
+      },
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Khalid Butt"
+      },
+      {
+        "question": "Aap kis shehar mein paida hue?",
+        "answer": "Gujranwala"
+      }
+    ]
+  },
+  {
+    "id": "C014",
+    "name": "Maryam Iqbal",
+    "cnic": "35202-1357913-4",
+    "city": "Lahore",
+    "phone": "0324-1357913",
+    "account_opened": "2022-03-22",
+    "kyc_complete": true,
+    "card": {
+      "last4": "6021",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Iqbal Ahmed"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Samina Iqbal"
+      }
+    ]
+  },
+  {
+    "id": "C015",
+    "name": "Saad Rehman",
+    "cnic": "17301-2468024-5",
+    "city": "Peshawar",
+    "phone": "0345-2468024",
+    "account_opened": "2020-07-07",
+    "kyc_complete": true,
+    "card": {
+      "last4": "7788",
+      "type": "Gold",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 100000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Gulnaz Rehman"
+      },
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Abdul Rehman"
+      }
+    ]
+  },
+  {
+    "id": "C016",
+    "name": "Nida Aslam",
+    "cnic": "42101-9753197-6",
+    "city": "Karachi",
+    "phone": "0304-9753197",
+    "account_opened": "2025-01-30",
+    "kyc_complete": true,
+    "card": {
+      "last4": "2945",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Aslam Pervez"
+      },
+      {
+        "question": "Aapke pehle school ka naam kya tha?",
+        "answer": "Karachi Grammar School"
+      }
+    ]
+  },
+  {
+    "id": "C017",
+    "name": "Kamran Javed",
+    "cnic": "45102-1928374-7",
+    "city": "Quetta",
+    "phone": "0346-1928374",
+    "account_opened": "2018-12-12",
+    "kyc_complete": true,
+    "card": {
+      "last4": "8810",
+      "type": "Gold",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 100000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Shaheen Javed"
+      },
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Javed Iqbal"
+      }
+    ]
+  },
+  {
+    "id": "C018",
+    "name": "Areeba Shah",
+    "cnic": "41303-5647382-8",
+    "city": "Hyderabad",
+    "phone": "0305-5647382",
+    "account_opened": "2023-08-25",
+    "kyc_complete": true,
+    "card": {
+      "last4": "1502",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Syed Ali Shah"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Farhat Shah"
+      }
+    ]
+  },
+  {
+    "id": "C019",
+    "name": "Danish Mirza",
+    "cnic": "35201-6574839-9",
+    "city": "Lahore",
+    "phone": "0325-6574839",
+    "account_opened": "2017-04-04",
+    "kyc_complete": true,
+    "card": {
+      "last4": "6655",
+      "type": "Platinum",
+      "status": "active",
+      "intl_enabled": true,
+      "daily_limit_pkr": 250000
+    },
+    "security_questions": [
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Ambreen Mirza"
+      },
+      {
+        "question": "Aap kis shehar mein paida hue?",
+        "answer": "Lahore"
+      }
+    ]
+  },
+  {
+    "id": "C020",
+    "name": "Rabia Anwar",
+    "cnic": "61101-8473625-0",
+    "city": "Islamabad",
+    "phone": "0336-8473625",
+    "account_opened": "2024-10-10",
+    "kyc_complete": true,
+    "card": {
+      "last4": "3399",
+      "type": "Classic",
+      "status": "active",
+      "intl_enabled": false,
+      "daily_limit_pkr": 50000
+    },
+    "security_questions": [
+      {
+        "question": "Aapke walid (father) ka naam kya hai?",
+        "answer": "Anwar Hussain"
+      },
+      {
+        "question": "Aapki walida (mother) ka naam kya hai?",
+        "answer": "Tahira Anwar"
+      }
+    ]
+  }
+]

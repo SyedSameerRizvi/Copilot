@@ -1,0 +1,96 @@
+import json
+import re
+import sqlite3
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DB_PATH = DATA_DIR / "bank.db"
+SEED_PATH = DATA_DIR / "customers.json"
+
+SCHEMA = """
+CREATE TABLE customers (
+  id TEXT PRIMARY KEY, name TEXT, cnic_digits TEXT UNIQUE, city TEXT, phone TEXT,
+  account_opened TEXT, kyc_complete INTEGER, card_last4 TEXT, card_type TEXT,
+  card_status TEXT, intl_enabled INTEGER, daily_limit_pkr INTEGER);
+CREATE TABLE security_questions (
+  customer_id TEXT, position INTEGER, question TEXT, answer TEXT,
+  PRIMARY KEY (customer_id, position));
+"""
+
+
+def normalize_cnic(s):
+    digits = re.sub(r"\D", "", s or "")
+    return digits if len(digits) == 13 else None
+
+
+def mask_cnic(cnic):
+    return "•••••-•••••••-" + normalize_cnic(cnic)[-1]
+
+
+def init_db(db_path=DB_PATH, seed_path=SEED_PATH):
+    if Path(db_path).exists():
+        return
+    customers = json.loads(Path(seed_path).read_text(encoding="utf-8"))
+    con = sqlite3.connect(db_path)
+    try:
+        with con:
+            con.executescript(SCHEMA)
+            for c in customers:
+                card = c["card"]
+                con.execute(
+                    "INSERT INTO customers VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (c["id"], c["name"], normalize_cnic(c["cnic"]), c["city"], c["phone"],
+                     c["account_opened"], c["kyc_complete"], card["last4"], card["type"],
+                     card["status"], card["intl_enabled"], card["daily_limit_pkr"]))
+                con.executemany(
+                    "INSERT INTO security_questions VALUES (?,?,?,?)",
+                    [(c["id"], i, q["question"], q["answer"])
+                     for i, q in enumerate(c["security_questions"], 1)])
+    finally:
+        con.close()
+
+
+def _query(db_path, sql, args):
+    con = sqlite3.connect(db_path)
+    con.row_factory = sqlite3.Row
+    try:
+        return con.execute(sql, args).fetchone()
+    finally:
+        con.close()
+
+
+def find_customer(cnic, db_path=DB_PATH):
+    digits = normalize_cnic(cnic)
+    if not digits:
+        return None
+    r = _query(db_path, "SELECT * FROM customers WHERE cnic_digits = ?", (digits,))
+    if not r:
+        return None
+    d = r["cnic_digits"]
+    return {
+        "id": r["id"], "name": r["name"], "cnic": f"{d[:5]}-{d[5:12]}-{d[12]}",
+        "city": r["city"], "phone": r["phone"], "account_opened": r["account_opened"],
+        "kyc_complete": bool(r["kyc_complete"]),
+        "card": {"last4": r["card_last4"], "type": r["card_type"], "status": r["card_status"],
+                 "intl_enabled": bool(r["intl_enabled"]), "daily_limit_pkr": r["daily_limit_pkr"]},
+    }
+
+
+def security_question(customer_id, attempt, db_path=DB_PATH):
+    r = _query(db_path, "SELECT question FROM security_questions WHERE customer_id = ? AND position = ?",
+               (customer_id, attempt))
+    return r["question"] if r else None
+
+
+def _norm_answer(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def verify(customer_id, answer, attempt, db_path=DB_PATH):
+    if not answer:
+        return "pending"
+    r = _query(db_path, "SELECT answer FROM security_questions WHERE customer_id = ? AND position = ?",
+               (customer_id, attempt))
+    if not r:
+        return "failed"
+    return "verified" if _norm_answer(answer) == _norm_answer(r["answer"]) else "failed"

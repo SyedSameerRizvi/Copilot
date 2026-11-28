@@ -1,0 +1,6 @@
+.env
+data/bank.db
+calls/
+__pycache__/
+.venv/
+.superpowers/

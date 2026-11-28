@@ -26,7 +26,8 @@ Return a JSON object with exactly these keys:
 
 SUMMARY_PROMPT = """You write call notes for a bank call-center agent. Given the transcript and the
 copilot's final state, return a JSON object {"bullets": [...]} with 3 to 5 short English bullets:
-who called, the request, the verification result, the outcome, and any follow-up."""
+who called, the request, the verification result, the outcome, and any follow-up.
+Never repeat the customer's security answers, CNIC or card numbers; say only "verified" or "failed"."""
 
 
 def _client():
@@ -66,7 +67,7 @@ def parse_extraction(raw):
     answers = d.get("security_answers")
     return {
         "name": _str(d.get("name")),
-        "cnic": _str(d.get("cnic")),
+        "cnic": str(d["cnic"]) if isinstance(d.get("cnic"), int) else _str(d.get("cnic")),
         "security_answers": [a for a in map(_str, answers) if a] if isinstance(answers, list) else [],
         "intent": d.get("intent") if d.get("intent") in INTENTS else None,
     }

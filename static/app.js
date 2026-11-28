@@ -222,7 +222,9 @@ els.reset.addEventListener("click", () => {
   els.transcript.append(el("p", "placeholder", "Pick a scenario and press Start call."));
 });
 
+els.start.disabled = true;  // until the scenario list has loaded
 fetch("/api/scenarios").then((r) => r.json()).then((list) => {
   list.forEach((s) => els.select.append(new Option(s.title, s.id)));
+  els.start.disabled = false;
 });
 CARDS.forEach(listening);

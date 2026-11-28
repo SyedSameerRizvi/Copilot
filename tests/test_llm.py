@@ -42,3 +42,12 @@ def test_not_configured(monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "")
     with pytest.raises(LLMNotConfigured):
         extract(LINES)
+
+
+def test_parse_numeric_cnic():
+    assert parse_extraction('{"cnic": 4210112345671}')["cnic"] == "4210112345671"
+
+
+def test_summary_prompt_forbids_answers():
+    from app.llm import SUMMARY_PROMPT
+    assert "never repeat" in SUMMARY_PROMPT.lower()

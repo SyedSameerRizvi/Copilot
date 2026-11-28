@@ -186,3 +186,18 @@ The LLM is not unit-tested; it's checked by running all 3 scenarios end to end.
 7. With no API key, the app still loads and shows the "Copilot unavailable" banner instead of crashing.
 8. Copilot panels update within ~2 seconds of each customer line (Groq).
 9. `pytest` passes.
+
+## 10. Live mic mode (Task 9, added 2026-11-28)
+The simulated call stays the primary demo and the fallback. Live mode is one more entry in the scenario dropdown: **"🎤 Live call (mic)"**.
+
+**Config:** `STT_MODEL` in `.env` (Groq: `whisper-large-v3`; OpenAI later: `whisper-1`). It uses the same `LLM_BASE_URL` and `LLM_API_KEY`.
+
+**Flow:** Start → the timer runs and two push-to-talk buttons appear, **🎤 Customer** and **🎤 Agent**, plus **End call**. Click a button to record one utterance and click it again to stop. The browser (MediaRecorder) POSTs the audio to `/api/transcribe`, and the returned text becomes a transcript line for that speaker. After a customer line, the same `/api/copilot` call runs as in the simulation. Lines are appended in the order they were recorded, even if transcriptions come back out of order. End call → `POST /api/calls` with `scenario_id: "live"`.
+- Push-to-talk per utterance, not fixed time slices: it never cuts a word in half and it gives the speaker label for free.
+- Microphone denied or missing → amber banner "Microphone not available. Use a simulated scenario." The simulation still works.
+
+**`POST /api/transcribe`**: raw audio bytes in the body, with `Content-Type` `audio/webm`, `audio/ogg`, `audio/wav` or `audio/mp4`. Calls the transcription API with `language="ur"`. Response `{ "text": str, "error": str|null }`, HTTP 200 even on STT failure (`error: "LLM not configured"` or `"Speech-to-text unavailable"`). Empty body → 400; over 10 MB → 413; other content types → 415.
+
+**Urdu script:** Whisper with `language="ur"` writes Urdu script. The extract prompt tells the LLM to return names, answers and the CNIC in Latin letters and digits. `verify()` returns `pending` (not `failed`) when an answer has no Latin letters or digits, so the caller is never failed on a script mismatch.
+
+**Acceptance:** with a key, a live call spoken into the mic fills the panels as in the simulation; with the mic blocked, the banner shows and the simulated scenarios still run; `pytest` passes.

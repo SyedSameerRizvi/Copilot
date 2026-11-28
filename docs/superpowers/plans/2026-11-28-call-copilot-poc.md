@@ -316,3 +316,25 @@ def test_llm_error(db):
 - [ ] **Step 3: Browser check (playwright-skill):** desktop and 375px screenshots, no console errors, Reset pressed mid-call leaves no late lines (RF5), a fast scenario never shows older panel data after newer (RF4).
 - [ ] **Step 4: Fix any prompt or script wording** that made extraction miss (most likely CNIC digits or the security answer), re-run, then `pytest -v` all PASS.
 - [ ] **Step 5: Commit** `docs: README and demo verification`
+
+---
+
+### Task 9: Live mic mode (Groq whisper-large-v3)
+
+**Spec:** `docs/03-spec.md` §10.
+
+**Files:**
+- Modify: `app/llm.py` (`transcribe`, extract prompt: Latin letters), `app/bank.py` (`verify` non-Latin → pending), `app/main.py` (`/api/transcribe`, `"live"` call id), `static/*` (live mode), `.env.example` (`STT_MODEL`)
+- Test: `tests/test_llm.py`, `tests/test_bank.py`, `tests/test_api.py`
+
+**Interfaces:**
+- `llm.transcribe(audio: bytes, filename: str) -> str`: raises `LLMNotConfigured` with no key
+- `POST /api/transcribe` per spec §10
+
+- [ ] **Step 1: Failing tests.** `transcribe` without a key raises `LLMNotConfigured`. The extract prompt says "Latin". `verify("C001", "شبانہ رضا", 1)` returns `"pending"`. `/api/transcribe`: text returned (fake `transcribe`); empty → 400; `text/plain` → 415; > 10 MB → 413; no key → 200 with `error`. `/api/calls` accepts `scenario_id: "live"`.
+- [ ] **Step 2: Run.** Expected: FAIL.
+- [ ] **Step 3: Implement** the backend per spec §10.
+- [ ] **Step 4: Run** `pytest -v`. Expected: all PASS.
+- [ ] **Step 5: Frontend live mode.** Push-to-talk Customer and Agent buttons, End call, an ordered append chain, the mic-denied banner, and `dir="auto"` on transcript text for Urdu script.
+- [ ] **Step 6: Browser check** with Chromium's fake mic (`--use-fake-device-for-media-stream`) and a mocked `/api/transcribe`: lines appear in recorded order, the copilot runs after customer lines, End call saves. Then a real Groq call to `/api/transcribe` with a generated speech WAV.
+- [ ] **Step 7: Commit** `feat: live mic mode with Groq Whisper`

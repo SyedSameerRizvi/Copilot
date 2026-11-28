@@ -15,7 +15,7 @@ The viewer should come away thinking: *"The agent never typed anything, and the 
 - Runs on a laptop with one command.
 
 ## Non-goals
-- Live microphone / real speech-to-text.
+- Live microphone as the main demo (it is an optional mode, spec §10; the simulated call stays primary).
 - Connecting to any real bank system.
 - Logins, multiple users, deployment to the internet, a database server (SQLite file only).
 - More than 3 request types.

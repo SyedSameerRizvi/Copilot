@@ -36,7 +36,7 @@ Run: `pip install -r requirements.txt` → copy `.env.example` to `.env` and add
 |---|---|---|
 | `LLM_BASE_URL` | `https://api.groq.com/openai/v1` | `https://api.openai.com/v1` |
 | `LLM_API_KEY` | Groq key | OpenAI key |
-| `LLM_MODEL` | a current Groq Llama model (check the Groq console) | e.g. a current GPT mini model |
+| `LLM_MODEL` | `openai/gpt-oss-20b` (check the Groq console for current models) | e.g. a current GPT mini model |
 
 Missing key → the server still starts, and `/api/copilot` returns `copilot_error: "LLM not configured"`.
 

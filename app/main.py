@@ -3,14 +3,15 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from app.bank import DATA_DIR, DB_PATH, SEED_PATH, init_db
 from app.copilot import build_state
-from app.llm import summarize
+from app.llm import LLMNotConfigured, summarize, transcribe
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = ROOT / "static"
@@ -60,9 +61,31 @@ def copilot(req: CopilotRequest):
     return build_state([l.model_dump() for l in req.lines])
 
 
+AUDIO_TYPES = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/wav": "wav", "audio/x-wav": "wav", "audio/mp4": "m4a"}
+MAX_AUDIO = 10 * 1024 * 1024
+
+
+@app.post("/api/transcribe")
+async def transcribe_audio(request: Request):
+    ext = AUDIO_TYPES.get(request.headers.get("content-type", "").split(";")[0].strip())
+    if not ext:
+        raise HTTPException(415, "Unsupported audio type")
+    audio = await request.body()
+    if not audio:
+        raise HTTPException(400, "Empty audio")
+    if len(audio) > MAX_AUDIO:
+        raise HTTPException(413, "Audio too large")
+    try:
+        return {"text": await run_in_threadpool(transcribe, audio, f"chunk.{ext}"), "error": None}
+    except LLMNotConfigured:
+        return {"text": "", "error": "LLM not configured"}
+    except Exception:
+        return {"text": "", "error": "Speech-to-text unavailable"}
+
+
 @app.post("/api/calls")
 def save_call(rec: CallRecord):
-    if rec.scenario_id not in SCENARIOS:  # it goes into a file name
+    if rec.scenario_id not in SCENARIOS and rec.scenario_id != "live":  # it goes into a file name
         raise HTTPException(404, "Unknown scenario")
     lines = [l.model_dump() for l in rec.lines]
     try:

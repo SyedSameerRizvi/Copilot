@@ -95,3 +95,7 @@ def test_limit_old_account(db):
 def test_get_policy():
     assert get_policy("block_card")["agent_action"]
     assert get_policy("unknown") is None
+
+
+def test_verify_urdu_script_is_pending(db):  # never fail a caller on a script mismatch
+    assert verify("C001", "شبانہ رضا", 1, db) == "pending"

@@ -2,7 +2,8 @@
 
 const $ = (id) => document.getElementById(id);
 const els = { select: $("scenario"), start: $("start"), reset: $("reset"), top: $("top"), timer: $("timer"),
-  banner: $("banner"), transcript: $("transcript"), summary: $("summary"), summaryList: $("summary-list"), saved: $("saved") };
+  banner: $("banner"), transcript: $("transcript"), summary: $("summary"), summaryList: $("summary-list"), saved: $("saved"),
+  liveControls: $("live-controls"), recCustomer: $("rec-customer"), recAgent: $("rec-agent"), endCall: $("end-call") };
 const CARDS = ["customer", "security", "request", "policy"];
 
 let callId = 0;        // bumps on Start/Reset; every async callback checks it (drops stale work)
@@ -119,14 +120,15 @@ function askCopilot() {
     .catch(() => { if (id === callId) render({ copilot_error: "Copilot unavailable" }); });
 }
 
-function addLine(line, id, done) {
+function addLine(line, id, done, instant) {
   const msg = el("div", "msg " + line.speaker);
   msg.append(el("div", "who", line.speaker === "agent" ? "Agent" : "Customer"));
   const p = el("p");
+  p.dir = "auto";  // live lines come back in Urdu script (right-to-left)
   msg.append(p);
   els.transcript.append(msg);
   const scroll = () => { els.transcript.scrollTop = els.transcript.scrollHeight; };
-  if (line.speaker !== "customer") { p.textContent = line.text; scroll(); return done(); }
+  if (line.speaker !== "customer" || instant) { p.textContent = line.text; scroll(); return done(); }
   const step = Math.max(1, Math.ceil(line.text.length / 30));  // ~0.9 s typing effect
   let n = 0;
   const t = setInterval(() => {
@@ -154,8 +156,81 @@ function setLive(on) {
   if (!on) clearInterval(timerHandle);
 }
 
+// ---- Live mic mode (spec §10): push-to-talk per utterance → /api/transcribe → transcript line
+let stream = null, recorder = null, recSpeaker = null, sttChain = Promise.resolve();
+
+function showBanner(text) { els.banner.textContent = text; els.banner.hidden = false; }
+
+function updateRecButtons() {
+  for (const [btn, who, label] of [[els.recCustomer, "customer", "Customer"], [els.recAgent, "agent", "Agent"]]) {
+    const on = recorder && recSpeaker === who;
+    btn.setAttribute("aria-pressed", String(!!on));
+    btn.textContent = on ? `■ Stop (${label})` : `🎤 ${label}`;
+  }
+}
+
+function stopLive() {
+  if (recorder) { recorder.onstop = null; recorder.stop(); recorder = null; }
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  sttChain = Promise.resolve();
+  els.liveControls.hidden = true;
+  updateRecButtons();
+}
+
+async function startLive(id) {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    if (id === callId) { setLive(false); showBanner("⚠ Microphone not available. Use a simulated scenario."); }
+    return;
+  }
+  if (id !== callId) return stopLive();
+  els.liveControls.hidden = false;
+}
+
+function toggleRec(speaker) {
+  if (recorder) { recorder.stop(); return; }  // a click while recording always stops
+  const id = callId, chunks = [], r = new MediaRecorder(stream);
+  recorder = r; recSpeaker = speaker;
+  r.ondataavailable = (e) => chunks.push(e.data);
+  r.onstop = () => {
+    recorder = null; updateRecButtons();
+    const blob = new Blob(chunks, { type: r.mimeType });
+    if (id !== callId || !blob.size) return;
+    const reply = fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": r.mimeType }, body: blob })
+      .then((x) => x.json()).catch(() => ({ text: "", error: "Speech-to-text unavailable" }));
+    sttChain = sttChain.then(() => reply).then((res) => {  // append in recorded order
+      if (id !== callId) return;
+      if (res.error) showBanner("⚠ " + res.error);
+      if (!res.text) return;
+      const line = { speaker, text: res.text };
+      addLine(line, id, () => {}, true);
+      lines.push(line);
+      if (speaker === "customer") askCopilot();
+    });
+  };
+  r.start();
+  updateRecButtons();
+}
+
+els.recCustomer.addEventListener("click", () => toggleRec("customer"));
+els.recAgent.addEventListener("click", () => toggleRec("agent"));
+els.endCall.addEventListener("click", async () => {
+  const id = callId;
+  if (recorder) {  // wait for onstop to queue the last utterance's transcription
+    const stopped = new Promise((r) => recorder.addEventListener("stop", r, { once: true }));
+    recorder.stop();
+    await stopped;
+  }
+  await sttChain;
+  if (id !== callId) return;
+  stopLive();
+  endCall("live", id);
+});
+
 function clearAll() {
   callId++;
+  stopLive();
   setLive(false);
   lines = [];
   lastState = null;
@@ -194,6 +269,7 @@ async function start() {
   const id = callId;
   setLive(true);
   startTimer();
+  if (els.select.value === "live") return startLive(id);
   let scenario;
   try {
     scenario = await (await fetch("/api/scenarios/" + encodeURIComponent(els.select.value))).json();
@@ -225,6 +301,7 @@ els.reset.addEventListener("click", () => {
 els.start.disabled = true;  // until the scenario list has loaded
 fetch("/api/scenarios").then((r) => r.json()).then((list) => {
   list.forEach((s) => els.select.append(new Option(s.title, s.id)));
+  els.select.append(new Option("🎤 Live call (mic)", "live"));
   els.start.disabled = false;
 });
 CARDS.forEach(listening);

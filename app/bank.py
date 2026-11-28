@@ -88,7 +88,7 @@ def _norm_answer(s):
 
 
 def verify(customer_id, answer, attempt, db_path=DB_PATH):
-    if not answer:
+    if not _norm_answer(answer or ""):  # nothing said yet, or no Latin letters (e.g. Urdu script)
         return "pending"
     r = _query(db_path, "SELECT answer FROM security_questions WHERE customer_id = ? AND position = ?",
                (customer_id, attempt))

@@ -91,6 +91,11 @@ h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacin
 .card ul.reasons { list-style: none; padding-left: 0; }
 .action { margin-top: 8px !important; font-weight: 600; }
 
+.live-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.live-controls[hidden] { display: none; }
+.rec[aria-pressed="true"] { background: #d92d20; border-color: #d92d20; color: #fff; }
+.hint { font-size: 13px; }
+
 .summary { border: 1px solid var(--accent); }
 .saved { color: var(--accent); font-weight: 600; margin: 6px 0 0; }
 

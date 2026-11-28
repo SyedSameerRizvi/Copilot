@@ -71,3 +71,31 @@ def test_calls_rejects_unknown_scenario(monkeypatch, tmp_path):
     monkeypatch.setattr(main, "CALLS_DIR", tmp_path)
     r = client.post("/api/calls", json={"scenario_id": "../evil", "lines": LINES, "final_state": {}})
     assert r.status_code == 404 and not list(tmp_path.iterdir())
+
+
+def test_transcribe_ok(monkeypatch):
+    monkeypatch.setattr(main, "transcribe", lambda audio, name: "Mera naam Ali Raza hai")
+    r = client.post("/api/transcribe", content=b"\x1a\x45", headers={"Content-Type": "audio/webm;codecs=opus"})
+    assert r.status_code == 200 and r.json() == {"text": "Mera naam Ali Raza hai", "error": None}
+
+
+def test_transcribe_rejects_bad_input():
+    assert client.post("/api/transcribe", content=b"", headers={"Content-Type": "audio/webm"}).status_code == 400
+    assert client.post("/api/transcribe", content=b"x", headers={"Content-Type": "text/plain"}).status_code == 415
+    big = b"0" * (10 * 1024 * 1024 + 1)
+    assert client.post("/api/transcribe", content=big, headers={"Content-Type": "audio/webm"}).status_code == 413
+
+
+def test_transcribe_not_configured(monkeypatch):
+    def nokey(audio, name):
+        raise LLMNotConfigured()
+    monkeypatch.setattr(main, "transcribe", nokey)
+    r = client.post("/api/transcribe", content=b"x", headers={"Content-Type": "audio/webm"})
+    assert r.status_code == 200 and r.json() == {"text": "", "error": "LLM not configured"}
+
+
+def test_calls_accepts_live(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "CALLS_DIR", tmp_path)
+    monkeypatch.setattr(main, "summarize", lambda lines, state: ["a", "b", "c"])
+    r = client.post("/api/calls", json={"scenario_id": "live", "lines": LINES, "final_state": {}})
+    assert r.status_code == 200 and r.json()["saved_as"].endswith("-live.json")

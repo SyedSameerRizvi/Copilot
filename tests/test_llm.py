@@ -51,3 +51,14 @@ def test_parse_numeric_cnic():
 def test_summary_prompt_forbids_answers():
     from app.llm import SUMMARY_PROMPT
     assert "never repeat" in SUMMARY_PROMPT.lower()
+
+
+def test_transcribe_not_configured(monkeypatch):
+    from app.llm import transcribe
+    monkeypatch.setenv("LLM_API_KEY", "")
+    with pytest.raises(LLMNotConfigured):
+        transcribe(b"abc", "a.webm")
+
+
+def test_extract_prompt_asks_for_latin():
+    assert "Latin" in build_extract_messages(LINES)[0]["content"]

@@ -12,6 +12,10 @@ copy .env.example .env      # then put your Groq key in LLM_API_KEY
 
 Open http://localhost:8000, pick a scenario and press **Start call**.
 
+## Live mic (optional)
+
+Pick **🎤 Live call (mic)** and press Start. Click **🎤 Customer** or **🎤 Agent** to talk, and click again to stop. Each utterance is transcribed by Groq Whisper (`whisper-large-v3`, Urdu) and fed to the same copilot. Press **End call** for the summary. If the mic is blocked, use the simulated scenarios. They are always there as the fallback.
+
 ## Switch to OpenAI
 
 Edit `.env` only, with no code change:
@@ -20,6 +24,7 @@ Edit `.env` only, with no code change:
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_API_KEY=<your OpenAI key>
 LLM_MODEL=<a current GPT mini model>
+STT_MODEL=whisper-1
 ```
 
 ## Reset the data

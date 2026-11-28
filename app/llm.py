@@ -14,8 +14,11 @@ class LLMNotConfigured(Exception):
 
 
 EXTRACT_PROMPT = f"""You read a live bank call-center transcript between an Agent and a Customer.
-The transcript is mixed Urdu, English and Roman Urdu. Numbers (like CNIC digits) may be spoken as
-Urdu number words (ek, do, teen, char, paanch, chhe, saat, aath, nau, sifar/zero) or as digits.
+The transcript is mixed Urdu, English and Roman Urdu, and may be in Urdu script. Numbers (like CNIC
+digits) may be spoken as Urdu number words (ek, do, teen, char, paanch, chhe, saat, aath, nau,
+sifar/zero), written as Urdu numerals, or as digits.
+Always write names and answers in Latin letters (Roman Urdu, e.g. "Shabana Raza") and the CNIC in
+Western digits, even when the transcript is in Urdu script.
 
 Extract only what the CUSTOMER said. Never invent or guess values; use null when not said yet.
 Return a JSON object with exactly these keys:
@@ -82,3 +85,9 @@ def summarize(lines, state):
                  {"role": "user", "content": f"Transcript:\n{_transcript(lines)}\n\nFinal state:\n{json.dumps(state)}"}])
     bullets = json.loads(raw)["bullets"]
     return [str(b) for b in bullets][:5]
+
+
+def transcribe(audio, filename):
+    r = _client().audio.transcriptions.create(
+        model=os.getenv("STT_MODEL", "whisper-large-v3"), file=(filename, audio), language="ur")
+    return r.text.strip()

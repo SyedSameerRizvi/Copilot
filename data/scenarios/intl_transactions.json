@@ -1,0 +1,20 @@
+{
+  "id": "intl_transactions",
+  "title": "Enable international transactions",
+  "customer_id": "C001",
+  "lines": [
+    {"speaker": "agent", "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakta hoon?", "pause_ms": 1800},
+    {"speaker": "customer", "text": "Walaikum assalam. Mujhe apne debit card ke baare mein baat karni thi.", "pause_ms": 2200},
+    {"speaker": "agent", "text": "Ji zaroor. Pehle apna poora naam aur CNIC number bata dein.", "pause_ms": 2000},
+    {"speaker": "customer", "text": "Mera naam Ali Raza hai, aur CNIC hai 42101-1234567-1.", "pause_ms": 2600},
+    {"speaker": "agent", "text": "Shukriya Ali sahab. Verification ke liye: Aapki walida (mother) ka naam kya hai?", "pause_ms": 2200},
+    {"speaker": "customer", "text": "Shabana Raza.", "pause_ms": 1600},
+    {"speaker": "agent", "text": "Shukriya, aap verify ho gaye hain. Bataiye, kya masla hai?", "pause_ms": 1800},
+    {"speaker": "customer", "text": "Main agle hafte Dubai ja raha hoon, mujhe card pe international transactions enable karwani hain.", "pause_ms": 3000},
+    {"speaker": "agent", "text": "Ji bilkul. Kitne din ke liye enable karna hai?", "pause_ms": 1800},
+    {"speaker": "customer", "text": "Do hafte ke liye, bas Dubai mein use karunga.", "pause_ms": 2200},
+    {"speaker": "agent", "text": "Theek hai. Foreign transactions pe currency conversion fee lagti hai, yeh yaad rakhiye ga.", "pause_ms": 2200},
+    {"speaker": "customer", "text": "Ji theek hai, koi masla nahi.", "pause_ms": 1600},
+    {"speaker": "agent", "text": "Main Card Management mein international usage do hafte ke liye enable kar raha hoon. Allah Hafiz.", "pause_ms": 2400}
+  ]
+}

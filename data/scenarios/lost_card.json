@@ -1,0 +1,20 @@
+{
+  "id": "lost_card",
+  "title": "Lost card (urgent block)",
+  "customer_id": "C002",
+  "lines": [
+    {"speaker": "agent", "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakti hoon?", "pause_ms": 1800},
+    {"speaker": "customer", "text": "Please jaldi kijiye, mera card kho gaya hai! Mall mein bag se nikal gaya shayad.", "pause_ms": 2600},
+    {"speaker": "agent", "text": "Aap pareshan na hon, hum abhi card block kar dete hain. Apna naam aur CNIC bata dein.", "pause_ms": 2200},
+    {"speaker": "customer", "text": "Ayesha Khan. CNIC 35202-7654321-2.", "pause_ms": 2400},
+    {"speaker": "agent", "text": "Shukriya. Verification ke liye: Aapke walid (father) ka naam kya hai?", "pause_ms": 2000},
+    {"speaker": "customer", "text": "Imran Ali.", "pause_ms": 1500},
+    {"speaker": "agent", "text": "Maazrat, yeh match nahi hua. Ek aur sawal: Aapki walida (mother) ka naam kya hai?", "pause_ms": 2400},
+    {"speaker": "customer", "text": "Nadia Khan.", "pause_ms": 1500},
+    {"speaker": "agent", "text": "Shukriya, aap verify ho gayi hain. Card aakhri dafa kab aur kahan use kiya tha?", "pause_ms": 2200},
+    {"speaker": "customer", "text": "Aaj dopehar ko mall mein, takreeban do baje. Please card foran block kar dein.", "pause_ms": 2800},
+    {"speaker": "agent", "text": "Kya koi transaction aisi hai jo aap ne nahi ki?", "pause_ms": 1800},
+    {"speaker": "customer", "text": "Abhi tak koi SMS nahi aaya, shukar hai.", "pause_ms": 2000},
+    {"speaker": "agent", "text": "Main card abhi block kar rahi hoon aur naya card aapke registered address pe bhej diya jayega.", "pause_ms": 2600}
+  ]
+}

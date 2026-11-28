@@ -1,0 +1,20 @@
+{
+  "id": "card_limit",
+  "title": "Raise card limit (not eligible)",
+  "customer_id": "C003",
+  "lines": [
+    {"speaker": "agent", "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakta hoon?", "pause_ms": 1800},
+    {"speaker": "customer", "text": "Walaikum assalam. Mujhe apne card ki limit ke baare mein poochna tha.", "pause_ms": 2200},
+    {"speaker": "agent", "text": "Ji zaroor. Apna naam aur CNIC number bata dein.", "pause_ms": 1800},
+    {"speaker": "customer", "text": "Bilal Ahmed, CNIC 61101-2468135-3.", "pause_ms": 2400},
+    {"speaker": "agent", "text": "Shukriya. Verification ke liye: Aapki walida (mother) ka naam kya hai?", "pause_ms": 2000},
+    {"speaker": "customer", "text": "Farzana Ahmed.", "pause_ms": 1500},
+    {"speaker": "agent", "text": "Shukriya, aap verify ho gaye hain. Bataiye?", "pause_ms": 1600},
+    {"speaker": "customer", "text": "Meri daily limit pachaas hazaar hai, mujhe isay barha kar do lakh karwana hai. Card limit raise kar dein.", "pause_ms": 3000},
+    {"speaker": "agent", "text": "Main check kar raha hoon. Aapka account kab khula tha?", "pause_ms": 2000},
+    {"speaker": "customer", "text": "Abhi November mein hi khulwaya hai.", "pause_ms": 1800},
+    {"speaker": "agent", "text": "Maazrat Bilal sahab, limit barhane ke liye account kam az kam 6 mahine purana hona chahiye.", "pause_ms": 2600},
+    {"speaker": "customer", "text": "Acha, to phir kab ho sakta hai?", "pause_ms": 1600},
+    {"speaker": "agent", "text": "17 May 2027 ke baad aap dobara call karein, main abhi aapke liye callback reminder note kar raha hoon.", "pause_ms": 2600}
+  ]
+}

@@ -21,6 +21,14 @@ try {
   ok(await page.locator('#card-policy').isHidden(), 'policy pop-up still hidden');
   ok(/^Agent:/.test(await page.locator('#transcript .msg').first().innerText()), 'Agent: prefix');
   ok((await page.locator('#transcript').innerText()).includes('Caller:'), 'Caller: prefix');
+  ok(await page.locator('[role=status] #timer').count() === 0, 'timer is outside the live region');
+  const n0 = await page.locator('#transcript .msg').count();
+  await page.evaluate(() => { voice.pause(); voice.dispatchEvent(new Event('error')); });  // clip fails mid-play
+  await page.locator('#transcript .msg').nth(n0).waitFor({ timeout: 8000 });
+  ok(true, 'call continues after an audio error mid-play');
+  const bb = await page.locator('#card-customer').boundingBox();
+  await page.mouse.click(bb.x + 60, bb.y + 15);
+  ok(await page.locator('#card-customer').evaluate(e => !e.classList.contains('dragged')), 'plain click on the title bar does not undock');
   await page.route('**/api/copilot', r => r.fulfill({ json: { ...CUSTOMER, security: { question: 'Aapki walida ka naam kya hai?', attempt: 1, status: 'pending' } } }));
   const b0 = await page.locator('#card-customer').boundingBox();
   await page.mouse.move(b0.x + 60, b0.y + 15); await page.mouse.down();

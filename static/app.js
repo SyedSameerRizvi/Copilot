@@ -64,17 +64,20 @@ $("stage").addEventListener("click", (e) => {
 
 $("stage").addEventListener("pointerdown", (e) => {
   const bar = e.target.closest(".popup-bar");
-  if (!bar || e.target.closest("button") || innerWidth < 700) return;  // small screens: no drag, nothing gets lost off-screen
+  if (!bar || e.target.closest("button") || innerWidth < 700) return;  // tiny windows: no drag, nothing gets lost off-screen
   const card = bar.parentElement, r = card.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-  Object.assign(card.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px" });
-  card.classList.add("dragged");
   bar.setPointerCapture(e.pointerId);
   const move = (m) => {
+    if (!card.classList.contains("dragged")) {
+      if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 4) return;  // a plain click must not undock it
+      Object.assign(card.style, { width: r.width + "px" });
+      card.classList.add("dragged");
+    }
     card.style.left = Math.min(Math.max(m.clientX - dx, 0), Math.max(0, innerWidth - r.width)) + "px";  // keep –/× reachable
     card.style.top = Math.min(Math.max(m.clientY - dy, 0), innerHeight - 40) + "px";
   };
   bar.addEventListener("pointermove", move);
-  bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", move), { once: true });
+  bar.addEventListener("lostpointercapture", () => bar.removeEventListener("pointermove", move), { once: true });  // pointerup or cancel
 });
 
 function hidePopups() {
@@ -372,9 +375,11 @@ async function start() {
     if (id !== callId) return;
     if (i >= scenario.lines.length) return endCall(scenario.id, id);
     const line = scenario.lines[i];
-    let spoken = false, shown = false;
-    const next = () => { if (spoken && shown && id === callId) setTimeout(() => play(i + 1), 500); };
-    voice.onended = () => { spoken = true; next(); };
+    let spoken = false, shown = false, advanced = false;
+    const next = () => {  // advance once: a bad clip can fire both a play() rejection and "error"
+      if (spoken && shown && !advanced && id === callId) { advanced = true; setTimeout(() => play(i + 1), 500); }
+    };
+    voice.onended = voice.onerror = () => { spoken = true; next(); };  // "error" too, or a clip failing mid-play stalls the call
     const clip = voice.src = `/static/audio/${scenario.id}/${String(i).padStart(2, "0")}.mp3`;
     voice.play().then(() => { if (id === callId) { playedClips.push(clip); updateSaveButtons(); } }).catch(() => setTimeout(() => { spoken = true; next(); }, line.pause_ms));  // no audio: keep the old timing
     addLine(line, id, () => {

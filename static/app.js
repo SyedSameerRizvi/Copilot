@@ -14,6 +14,8 @@ let lastState = null;
 let pending = Promise.resolve();
 let timerHandle = null;
 const voice = new Audio();  // plays the pre-generated scenario lines (static/audio)
+let playedClips = [];  // scenario mp3 URLs played this call, for Save audio
+let callRec = null, callChunks = [];  // live mode: whole-call mic recording, for Save audio
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -223,6 +225,7 @@ function updateRecButtons() {
 
 function stopLive() {
   if (recorder) { recorder.onstop = null; recorder.stop(); recorder = null; }
+  if (callRec) { callRec.stop(); callRec = null; }
   if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
   sttChain = Promise.resolve();
   els.liveControls.hidden = true;
@@ -237,6 +240,11 @@ async function startLive(id) {
     return;
   }
   if (id !== callId) return stopLive();
+  const chunks = callChunks = [];  // a late chunk from an old call lands in its own array, not this one
+  callRec = new MediaRecorder(stream);
+  callRec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  callRec.onstop = updateSaveButtons;
+  callRec.start();
   els.liveControls.hidden = false;
 }
 
@@ -258,6 +266,7 @@ function toggleRec(speaker) {
       const line = { speaker, text: res.text };
       addLine(line, id, () => {}, true);
       lines.push(line);
+      updateSaveButtons();
       if (speaker === "customer") askCopilot();
     });
   };
@@ -280,12 +289,41 @@ els.endCall.addEventListener("click", async () => {
   endCall("live", id);
 });
 
+// ---- Save the call
+function download(blob, ext) {
+  const d = new Date(), z = (n) => String(n).padStart(2, "0");
+  const a = el("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `call-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${ext}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function updateSaveButtons() {
+  $("save-text").disabled = !lines.length;
+  $("save-audio").disabled = !(playedClips.length || (callChunks.length && !callRec));  // live: once the recorder has stopped
+}
+
+$("save-text").addEventListener("click", () => {
+  const text = lines.map((l) => (l.speaker === "agent" ? "Agent: " : "Caller: ") + l.text).join("\n");
+  download(new Blob([text + "\n"], { type: "text/plain" }), "txt");
+});
+
+$("save-audio").addEventListener("click", async () => {
+  if (callChunks.length) return download(new Blob(callChunks, { type: callChunks[0].type }), "webm");
+  const parts = await Promise.all(playedClips.map((u) => fetch(u).then((r) => r.blob())));
+  download(new Blob(parts, { type: "audio/mpeg" }), "mp3");  // mp3 frames concatenate into one playable file
+});
+
 function clearAll() {
   callId++;
   voice.pause();
   stopLive();
   setLive(false);
   lines = [];
+  playedClips = [];
+  callChunks = [];
+  updateSaveButtons();
   lastState = null;
   lastRendered = reqSeq;
   els.timer.textContent = "00:00";
@@ -337,11 +375,12 @@ async function start() {
     let spoken = false, shown = false;
     const next = () => { if (spoken && shown && id === callId) setTimeout(() => play(i + 1), 500); };
     voice.onended = () => { spoken = true; next(); };
-    voice.src = `/static/audio/${scenario.id}/${String(i).padStart(2, "0")}.mp3`;
-    voice.play().catch(() => setTimeout(() => { spoken = true; next(); }, line.pause_ms));  // no audio: keep the old timing
+    const clip = voice.src = `/static/audio/${scenario.id}/${String(i).padStart(2, "0")}.mp3`;
+    voice.play().then(() => { if (id === callId) { playedClips.push(clip); updateSaveButtons(); } }).catch(() => setTimeout(() => { spoken = true; next(); }, line.pause_ms));  // no audio: keep the old timing
     addLine(line, id, () => {
       if (id !== callId) return;
       lines.push({ speaker: line.speaker, text: line.text });
+      updateSaveButtons();
       if (line.speaker === "customer") askCopilot();
       shown = true; next();
     });

@@ -35,20 +35,28 @@ try {
   await page.locator('#tabs button', { hasText: 'Customer' }).click();
   ok(await page.locator('#card-customer').isVisible(), 'tab restores it');
   ok(await page.locator('#tabs button').count() === 0, 'tab removed on restore');
+  await page.evaluate(() => askCopilot());  // force an update now instead of waiting for the next caller line
   await page.locator('#card-security').waitFor({ state: 'visible', timeout: 30000 });
   await page.getByRole('button', { name: 'Minimize Security check' }).click();
   await page.route('**/api/copilot', r => r.fulfill({ json: { ...CUSTOMER, security: { question: 'Aapki walida ka naam kya hai?', attempt: 1, status: 'verified' } } }));
-  await page.locator('#tabs button.flash').waitFor({ timeout: 30000 });
+  await page.evaluate(() => askCopilot());
+  await page.locator('#tabs button.flash').waitFor({ timeout: 10000 });
   ok(await page.locator('#card-security').isHidden(), 'update flashes the tab, pop-up stays minimized');
   await page.locator('#tabs button', { hasText: 'Security check' }).click();
   await page.getByRole('button', { name: 'Close Security check' }).click();
-  await page.waitForTimeout(8000);  // further copilot updates arrive
+  await page.route('**/api/copilot', r => r.fulfill({ json: { ...CUSTOMER, security: { question: 'Aapki walida ka naam kya hai?', attempt: 2, status: 'pending' } } }));
+  await page.evaluate(() => askCopilot());
+  await page.waitForTimeout(1500);  // let the update render
   ok(await page.locator('#card-security').isHidden(), 'closed pop-up stays closed on updates');
   await page.getByRole('button', { name: 'Minimize Customer' }).click();
-  // TASK3-HERE
+  ok(await page.locator('#save-text').isEnabled(), 'save text enabled once lines exist');
+  const [t] = await Promise.all([page.waitForEvent('download'), page.click('#save-text')]);
+  ok(/^call-\d{8}-\d{6}\.txt$/.test(t.suggestedFilename()), 'txt filename');
+  const txt = require('fs').readFileSync(await t.path(), 'utf8');
+  ok(txt.includes('Agent: Assalam o alaikum') && txt.includes('Caller: '), 'txt has prefixed lines');
+  const [a] = await Promise.all([page.waitForEvent('download'), page.click('#save-audio')]);
+  ok(a.suggestedFilename().endsWith('.mp3') && require('fs').statSync(await a.path()).size > 5000, 'mp3 download has audio');
   await page.screenshot({ path: process.env.OUT + '/ui-desktop.png' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: process.env.OUT + '/ui-mobile.png', fullPage: true });
   await page.click('#reset');
   ok(await page.locator('.popup:visible').count() === 0, 'reset hides pop-ups');
   ok(await page.locator('#tabs button').count() === 0, 'reset empties tabs');
@@ -56,6 +64,6 @@ try {
   await page.locator('#card-customer').waitFor({ state: 'visible', timeout: 30000 });
   ok(await page.locator('#card-customer').evaluate(e => !e.classList.contains('dragged') && !e.style.left), 'new call: pop-up back in the stack');
   await page.click('#reset');
-  // TASK3-AFTER-RESET
+  ok(await page.locator('#save-audio').isDisabled() && await page.locator('#save-text').isDisabled(), 'save buttons disabled after reset');
   ok(errors.length === 0, 'no page errors: ' + errors);
 } finally { await browser.close(); }

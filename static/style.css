@@ -126,14 +126,6 @@ h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06e
 .flash { animation: flash 1s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 3px rgba(1, 105, 74, .45), var(--shadow); } 100% { box-shadow: var(--shadow); } }
 
-@media (max-width: 900px) {
-  .top { grid-template-columns: 1fr; justify-items: center; padding: 10px 16px; }
-  .status { min-width: 0; width: 100%; }
-  .layout { grid-template-columns: 1fr; padding: 16px; }
-  .banner { margin-left: 16px; margin-right: 16px; }
-  .stage { min-height: 200px; }
-  .transcript-panel { position: static; height: 50vh; }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
 }

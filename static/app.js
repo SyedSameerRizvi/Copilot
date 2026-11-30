@@ -13,6 +13,7 @@ let lines = [];
 let lastState = null;
 let pending = Promise.resolve();
 let timerHandle = null;
+const voice = new Audio();  // plays the pre-generated scenario lines (static/audio)
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -230,6 +231,7 @@ els.endCall.addEventListener("click", async () => {
 
 function clearAll() {
   callId++;
+  voice.pause();
   stopLive();
   setLive(false);
   lines = [];
@@ -282,11 +284,16 @@ async function start() {
     if (id !== callId) return;
     if (i >= scenario.lines.length) return endCall(scenario.id, id);
     const line = scenario.lines[i];
+    let spoken = false, shown = false;
+    const next = () => { if (spoken && shown && id === callId) setTimeout(() => play(i + 1), 500); };
+    voice.onended = () => { spoken = true; next(); };
+    voice.src = `/static/audio/${scenario.id}/${String(i).padStart(2, "0")}.mp3`;
+    voice.play().catch(() => setTimeout(() => { spoken = true; next(); }, line.pause_ms));  // no audio: keep the old timing
     addLine(line, id, () => {
       if (id !== callId) return;
       lines.push({ speaker: line.speaker, text: line.text });
       if (line.speaker === "customer") askCopilot();
-      setTimeout(() => play(i + 1), line.pause_ms);
+      shown = true; next();
     });
   };
   play(0);

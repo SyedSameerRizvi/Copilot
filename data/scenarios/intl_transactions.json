@@ -2,19 +2,88 @@
   "id": "intl_transactions",
   "title": "Enable international transactions",
   "customer_id": "C001",
+  "voices": {
+    "agent": "ur-PK-UzmaNeural",
+    "customer": "ur-PK-AsadNeural"
+  },
   "lines": [
-    {"speaker": "agent", "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakta hoon?", "pause_ms": 1800},
-    {"speaker": "customer", "text": "Walaikum assalam. Mujhe apne debit card ke baare mein baat karni thi.", "pause_ms": 2200},
-    {"speaker": "agent", "text": "Ji zaroor. Pehle apna poora naam aur CNIC number bata dein.", "pause_ms": 2000},
-    {"speaker": "customer", "text": "Mera naam Ali Raza hai, aur CNIC hai 42101-1234567-1.", "pause_ms": 2600},
-    {"speaker": "agent", "text": "Shukriya Ali sahab. Verification ke liye: Aapki walida (mother) ka naam kya hai?", "pause_ms": 2200},
-    {"speaker": "customer", "text": "Shabana Raza.", "pause_ms": 1600},
-    {"speaker": "agent", "text": "Shukriya, aap verify ho gaye hain. Bataiye, kya masla hai?", "pause_ms": 1800},
-    {"speaker": "customer", "text": "Main agle hafte Dubai ja raha hoon, mujhe card pe international transactions enable karwani hain.", "pause_ms": 3000},
-    {"speaker": "agent", "text": "Ji bilkul. Kitne din ke liye enable karna hai?", "pause_ms": 1800},
-    {"speaker": "customer", "text": "Do hafte ke liye, bas Dubai mein use karunga.", "pause_ms": 2200},
-    {"speaker": "agent", "text": "Theek hai. Foreign transactions pe currency conversion fee lagti hai, yeh yaad rakhiye ga.", "pause_ms": 2200},
-    {"speaker": "customer", "text": "Ji theek hai, koi masla nahi.", "pause_ms": 1600},
-    {"speaker": "agent", "text": "Main Card Management mein international usage do hafte ke liye enable kar raha hoon. Allah Hafiz.", "pause_ms": 2400}
+    {
+      "speaker": "agent",
+      "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakti hoon?",
+      "pause_ms": 1800,
+      "say": "السلام علیکم، ڈیمو بینک۔ میں آپ کی کیا مدد کر سکتی ہوں؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Walaikum assalam. Mujhe apne debit card ke baare mein baat karni thi.",
+      "pause_ms": 2200,
+      "say": "وعلیکم السلام۔ مجھے اپنے ڈیبٹ کارڈ کے بارے میں بات کرنی تھی۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Ji zaroor. Pehle apna poora naam aur CNIC number bata dein.",
+      "pause_ms": 2000,
+      "say": "جی ضرور۔ پہلے اپنا پورا نام اور شناختی کارڈ نمبر بتا دیں۔"
+    },
+    {
+      "speaker": "customer",
+      "text": "Mera naam Ali Raza hai, aur CNIC hai 42101-1234567-1.",
+      "pause_ms": 2600,
+      "say": "میرا نام علی رضا ہے، اور شناختی کارڈ نمبر ہے، چار دو ایک صفر ایک، ایک دو تین چار پانچ چھ سات، ایک۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Shukriya Ali sahab. Verification ke liye: Aapki walida (mother) ka naam kya hai?",
+      "pause_ms": 2200,
+      "say": "شکریہ علی صاحب۔ تصدیق کے لیے، آپ کی والدہ کا نام کیا ہے؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Shabana Raza.",
+      "pause_ms": 1600,
+      "say": "شبانہ رضا۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Shukriya, aap verify ho gaye hain. Bataiye, kya masla hai?",
+      "pause_ms": 1800,
+      "say": "شکریہ، آپ کی تصدیق ہو گئی ہے۔ بتائیے، کیا مسئلہ ہے؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Main agle hafte Dubai ja raha hoon, mujhe card pe international transactions enable karwani hain.",
+      "pause_ms": 3000,
+      "say": "میں اگلے ہفتے دبئی جا رہا ہوں، مجھے کارڈ پر انٹرنیشنل ٹرانزیکشنز اینیبل کروانی ہیں۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Ji bilkul. Kitne din ke liye enable karna hai?",
+      "pause_ms": 1800,
+      "say": "جی بالکل۔ کتنے دن کے لیے اینیبل کرنا ہے؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Do hafte ke liye, bas Dubai mein use karunga.",
+      "pause_ms": 2200,
+      "say": "دو ہفتے کے لیے، بس دبئی میں استعمال کروں گا۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Theek hai. Foreign transactions pe currency conversion fee lagti hai, yeh yaad rakhiye ga.",
+      "pause_ms": 2200,
+      "say": "ٹھیک ہے۔ فارن ٹرانزیکشنز پر کرنسی کنورژن فیس لگتی ہے، یہ یاد رکھیے گا۔"
+    },
+    {
+      "speaker": "customer",
+      "text": "Ji theek hai, koi masla nahi.",
+      "pause_ms": 1600,
+      "say": "جی ٹھیک ہے، کوئی مسئلہ نہیں۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Main Card Management mein international usage do hafte ke liye enable kar rahi hoon. Allah Hafiz.",
+      "pause_ms": 2400,
+      "say": "میں کارڈ مینجمنٹ میں انٹرنیشنل یوزج دو ہفتے کے لیے اینیبل کر رہی ہوں۔ اللہ حافظ۔"
+    }
   ]
 }

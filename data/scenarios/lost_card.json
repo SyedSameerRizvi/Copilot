@@ -2,19 +2,88 @@
   "id": "lost_card",
   "title": "Lost card (urgent block)",
   "customer_id": "C002",
+  "voices": {
+    "agent": "ur-PK-AsadNeural",
+    "customer": "ur-PK-UzmaNeural"
+  },
   "lines": [
-    {"speaker": "agent", "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakti hoon?", "pause_ms": 1800},
-    {"speaker": "customer", "text": "Please jaldi kijiye, mera card kho gaya hai! Mall mein bag se nikal gaya shayad.", "pause_ms": 2600},
-    {"speaker": "agent", "text": "Aap pareshan na hon, hum abhi card block kar dete hain. Apna naam aur CNIC bata dein.", "pause_ms": 2200},
-    {"speaker": "customer", "text": "Ayesha Khan. CNIC 35202-7654321-2.", "pause_ms": 2400},
-    {"speaker": "agent", "text": "Shukriya. Verification ke liye: Aapke walid (father) ka naam kya hai?", "pause_ms": 2000},
-    {"speaker": "customer", "text": "Imran Ali.", "pause_ms": 1500},
-    {"speaker": "agent", "text": "Maazrat, yeh match nahi hua. Ek aur sawal: Aapki walida (mother) ka naam kya hai?", "pause_ms": 2400},
-    {"speaker": "customer", "text": "Nadia Khan.", "pause_ms": 1500},
-    {"speaker": "agent", "text": "Shukriya, aap verify ho gayi hain. Card aakhri dafa kab aur kahan use kiya tha?", "pause_ms": 2200},
-    {"speaker": "customer", "text": "Aaj dopehar ko mall mein, takreeban do baje. Please card foran block kar dein.", "pause_ms": 2800},
-    {"speaker": "agent", "text": "Kya koi transaction aisi hai jo aap ne nahi ki?", "pause_ms": 1800},
-    {"speaker": "customer", "text": "Abhi tak koi SMS nahi aaya, shukar hai.", "pause_ms": 2000},
-    {"speaker": "agent", "text": "Main card abhi block kar rahi hoon aur naya card aapke registered address pe bhej diya jayega.", "pause_ms": 2600}
+    {
+      "speaker": "agent",
+      "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakta hoon?",
+      "pause_ms": 1800,
+      "say": "السلام علیکم، ڈیمو بینک۔ میں آپ کی کیا مدد کر سکتا ہوں؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Please jaldi kijiye, mera card kho gaya hai! Mall mein bag se nikal gaya shayad.",
+      "pause_ms": 2600,
+      "say": "پلیز جلدی کیجیے، میرا کارڈ کھو گیا ہے! مال میں بیگ سے نکل گیا شاید۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Aap pareshan na hon, hum abhi card block kar dete hain. Apna naam aur CNIC bata dein.",
+      "pause_ms": 2200,
+      "say": "آپ پریشان نہ ہوں، ہم ابھی کارڈ بلاک کر دیتے ہیں۔ اپنا نام اور شناختی کارڈ نمبر بتا دیں۔"
+    },
+    {
+      "speaker": "customer",
+      "text": "Ayesha Khan. CNIC 35202-7654321-2.",
+      "pause_ms": 2400,
+      "say": "عائشہ خان۔ شناختی کارڈ، تین پانچ دو صفر دو، سات چھ پانچ چار تین دو ایک، دو۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Shukriya. Verification ke liye: Aapke walid (father) ka naam kya hai?",
+      "pause_ms": 2000,
+      "say": "شکریہ۔ تصدیق کے لیے، آپ کے والد کا نام کیا ہے؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Imran Ali.",
+      "pause_ms": 1500,
+      "say": "عمران علی۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Maazrat, yeh match nahi hua. Ek aur sawal: Aapki walida (mother) ka naam kya hai?",
+      "pause_ms": 2400,
+      "say": "معذرت، یہ میچ نہیں ہوا۔ ایک اور سوال، آپ کی والدہ کا نام کیا ہے؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Nadia Khan.",
+      "pause_ms": 1500,
+      "say": "نادیہ خان۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Shukriya, aap verify ho gayi hain. Card aakhri dafa kab aur kahan use kiya tha?",
+      "pause_ms": 2200,
+      "say": "شکریہ، آپ کی تصدیق ہو گئی ہے۔ کارڈ آخری دفعہ کب اور کہاں استعمال کیا تھا؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Aaj dopehar ko mall mein, takreeban do baje. Please card foran block kar dein.",
+      "pause_ms": 2800,
+      "say": "آج دوپہر کو مال میں، تقریباً دو بجے۔ پلیز کارڈ فوراً بلاک کر دیں۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Kya koi transaction aisi hai jo aap ne nahi ki?",
+      "pause_ms": 1800,
+      "say": "کیا کوئی ٹرانزیکشن ایسی ہے جو آپ نے نہیں کی؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Abhi tak koi SMS nahi aaya, shukar hai.",
+      "pause_ms": 2000,
+      "say": "ابھی تک کوئی ایس ایم ایس نہیں آیا، شکر ہے۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Main card abhi block kar raha hoon aur naya card aapke registered address pe bhej diya jayega.",
+      "pause_ms": 2600,
+      "say": "میں کارڈ ابھی بلاک کر رہا ہوں اور نیا کارڈ آپ کے رجسٹرڈ ایڈریس پر بھیج دیا جائے گا۔"
+    }
   ]
 }

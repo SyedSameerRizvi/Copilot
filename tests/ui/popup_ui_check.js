@@ -21,14 +21,41 @@ try {
   ok(await page.locator('#card-policy').isHidden(), 'policy pop-up still hidden');
   ok(/^Agent:/.test(await page.locator('#transcript .msg').first().innerText()), 'Agent: prefix');
   ok((await page.locator('#transcript').innerText()).includes('Caller:'), 'Caller: prefix');
-  // TASK2-HERE
+  await page.route('**/api/copilot', r => r.fulfill({ json: { ...CUSTOMER, security: { question: 'Aapki walida ka naam kya hai?', attempt: 1, status: 'pending' } } }));
+  const b0 = await page.locator('#card-customer').boundingBox();
+  await page.mouse.move(b0.x + 60, b0.y + 15); await page.mouse.down();
+  await page.mouse.move(b0.x + 460, b0.y + 315, { steps: 5 }); await page.mouse.up();
+  ok((await page.locator('#card-customer').boundingBox()).x > b0.x + 200, 'drag moves the pop-up');
+  await page.mouse.move(b0.x + 460, b0.y + 315); await page.mouse.down();
+  await page.mouse.move(5000, 5000, { steps: 5 }); await page.mouse.up();
+  const bc = await page.locator('#card-customer').boundingBox();
+  ok(bc.x < 1440 - 40 && bc.y < 900 - 30, 'drop is clamped inside the viewport');
+  await page.getByRole('button', { name: 'Minimize Customer' }).click();
+  ok(await page.locator('#card-customer').isHidden(), 'minimize hides the pop-up');
+  await page.locator('#tabs button', { hasText: 'Customer' }).click();
+  ok(await page.locator('#card-customer').isVisible(), 'tab restores it');
+  ok(await page.locator('#tabs button').count() === 0, 'tab removed on restore');
+  await page.locator('#card-security').waitFor({ state: 'visible', timeout: 30000 });
+  await page.getByRole('button', { name: 'Minimize Security check' }).click();
+  await page.route('**/api/copilot', r => r.fulfill({ json: { ...CUSTOMER, security: { question: 'Aapki walida ka naam kya hai?', attempt: 1, status: 'verified' } } }));
+  await page.locator('#tabs button.flash').waitFor({ timeout: 30000 });
+  ok(await page.locator('#card-security').isHidden(), 'update flashes the tab, pop-up stays minimized');
+  await page.locator('#tabs button', { hasText: 'Security check' }).click();
+  await page.getByRole('button', { name: 'Close Security check' }).click();
+  await page.waitForTimeout(8000);  // further copilot updates arrive
+  ok(await page.locator('#card-security').isHidden(), 'closed pop-up stays closed on updates');
+  await page.getByRole('button', { name: 'Minimize Customer' }).click();
   // TASK3-HERE
   await page.screenshot({ path: process.env.OUT + '/ui-desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: process.env.OUT + '/ui-mobile.png', fullPage: true });
   await page.click('#reset');
   ok(await page.locator('.popup:visible').count() === 0, 'reset hides pop-ups');
-  // TASK2-AFTER-RESET
+  ok(await page.locator('#tabs button').count() === 0, 'reset empties tabs');
+  await page.click('#start');
+  await page.locator('#card-customer').waitFor({ state: 'visible', timeout: 30000 });
+  ok(await page.locator('#card-customer').evaluate(e => !e.classList.contains('dragged') && !e.style.left), 'new call: pop-up back in the stack');
+  await page.click('#reset');
   // TASK3-AFTER-RESET
   ok(errors.length === 0, 'no page errors: ' + errors);
 } finally { await browser.close(); }

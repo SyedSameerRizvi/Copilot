@@ -28,20 +28,62 @@ function setCard(name, badge, nodes) {
   card.querySelector(".badge").textContent = badge || "";
   card.querySelector(".body").replaceChildren(...nodes);
   if (before !== card.textContent && card.dataset.filled === "1") {
-    card.classList.remove("flash");
-    void card.offsetWidth;  // restart the animation
-    card.classList.add("flash");
+    const target = minimized.has(name) ? $("tab-" + name) : card;  // a minimized pop-up flashes its tab
+    target.classList.remove("flash");
+    void target.offsetWidth;  // restart the animation
+    target.classList.add("flash");
   }
   card.dataset.filled = "1";
   showPopup(name);
 }
 
+// ---- Pop-up window controls: drag by the title bar, minimize to a tab, close for the rest of the call
+const closed = new Set(), minimized = new Set();
+
 function showPopup(name) {
-  $("card-" + name).hidden = false;
+  if (!closed.has(name) && !minimized.has(name)) $("card-" + name).hidden = false;
 }
 
+function minimize(name) {
+  const card = $("card-" + name);
+  minimized.add(name);
+  card.hidden = true;
+  const tab = el("button", null, card.querySelector("h2").textContent);
+  tab.id = "tab-" + name;
+  tab.addEventListener("click", () => { minimized.delete(name); tab.remove(); card.hidden = false; });
+  $("tabs").append(tab);
+}
+
+$("stage").addEventListener("click", (e) => {
+  const card = e.target.closest(".popup"), name = card && card.id.slice(5);
+  if (e.target.classList.contains("min")) minimize(name);
+  else if (e.target.classList.contains("close")) { closed.add(name); card.hidden = true; }
+});
+
+$("stage").addEventListener("pointerdown", (e) => {
+  const bar = e.target.closest(".popup-bar");
+  if (!bar || e.target.closest("button") || innerWidth < 700) return;  // small screens: no drag, nothing gets lost off-screen
+  const card = bar.parentElement, r = card.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  Object.assign(card.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px" });
+  card.classList.add("dragged");
+  bar.setPointerCapture(e.pointerId);
+  const move = (m) => {
+    card.style.left = Math.min(Math.max(m.clientX - dx, 0), Math.max(0, innerWidth - r.width)) + "px";  // keep –/× reachable
+    card.style.top = Math.min(Math.max(m.clientY - dy, 0), innerHeight - 40) + "px";
+  };
+  bar.addEventListener("pointermove", move);
+  bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", move), { once: true });
+});
+
 function hidePopups() {
-  document.querySelectorAll(".popup").forEach((p) => { p.hidden = true; });
+  closed.clear();
+  minimized.clear();
+  $("tabs").replaceChildren();
+  document.querySelectorAll(".popup").forEach((p) => {
+    p.hidden = true;
+    p.classList.remove("dragged");
+    p.removeAttribute("style");
+  });
   CARDS.forEach((name) => {
     const card = $("card-" + name);
     card.dataset.filled = "";

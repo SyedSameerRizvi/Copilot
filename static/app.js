@@ -2,7 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 const els = { select: $("scenario"), start: $("start"), reset: $("reset"), top: $("top"), timer: $("timer"),
-  banner: $("banner"), transcript: $("transcript"), summary: $("summary"), summaryList: $("summary-list"), saved: $("saved"),
+  banner: $("banner"), transcript: $("transcript"), summary: $("card-summary"), status: $("status-text"), summaryList: $("summary-list"), saved: $("saved"),
   liveControls: $("live-controls"), recCustomer: $("rec-customer"), recAgent: $("rec-agent"), endCall: $("end-call") };
 const CARDS = ["customer", "security", "request", "policy"];
 
@@ -33,13 +33,21 @@ function setCard(name, badge, nodes) {
     card.classList.add("flash");
   }
   card.dataset.filled = "1";
+  showPopup(name);
 }
 
-function listening(name) {
-  const card = $("card-" + name);
-  card.dataset.filled = "";
-  card.querySelector(".badge").textContent = "";
-  card.querySelector(".body").replaceChildren(el("p", "placeholder", "Listening…"));
+function showPopup(name) {
+  $("card-" + name).hidden = false;
+}
+
+function hidePopups() {
+  document.querySelectorAll(".popup").forEach((p) => { p.hidden = true; });
+  CARDS.forEach((name) => {
+    const card = $("card-" + name);
+    card.dataset.filled = "";
+    card.querySelector(".badge").textContent = "";
+    card.querySelector(".body").replaceChildren();
+  });
 }
 
 function render(s) {
@@ -63,7 +71,7 @@ function render(s) {
       el("p", "muted", `CNIC ${c.cnic_masked} · ${c.city}`),
       el("p", null, `Debit card ••${card.last4} · ${card.status[0].toUpperCase() + card.status.slice(1)} · ${card.type}`),
     ]);
-  } else listening("customer");
+  }
 
   // 2 Security
   const sec = s.security;
@@ -76,7 +84,7 @@ function render(s) {
     else nodes.push(el("p", "muted", "Waiting for the customer's answer…"));
     nodes.push(el("p", "muted", "Question the customer set when opening the account."));
     setCard("security", sec.status === "verified" ? "✓ Verified" : "", nodes);
-  } else listening("security");
+  }
 
   // 3 Request
   if (s.request) {
@@ -92,7 +100,7 @@ function render(s) {
       nodes.push(el("p", "muted", sec.status === "failed" ? "Not checked: verification failed." : "Waiting for verification"));
     }
     setCard("request", badge, nodes);
-  } else listening("request");
+  }
 
   // 4 Policy
   if (s.policy) {
@@ -103,7 +111,7 @@ function render(s) {
       el("p", "muted", "Ask next:"), ul,
       el("p", "action", "Then: " + s.policy.agent_action),
     ]);
-  } else listening("policy");
+  }
 }
 
 function askCopilot() {
@@ -123,19 +131,19 @@ function askCopilot() {
 
 function addLine(line, id, done, instant) {
   const msg = el("div", "msg " + line.speaker);
-  msg.append(el("div", "who", line.speaker === "agent" ? "Agent" : "Customer"));
-  const p = el("p");
-  p.dir = "auto";  // live lines come back in Urdu script (right-to-left)
+  const p = el("p"), text = el("span");
+  text.dir = "auto";  // live lines come back in Urdu script (right-to-left)
+  p.append(el("b", null, line.speaker === "agent" ? "Agent:" : "Caller:"), text);
   msg.append(p);
   els.transcript.append(msg);
   const scroll = () => { els.transcript.scrollTop = els.transcript.scrollHeight; };
-  if (line.speaker !== "customer" || instant) { p.textContent = line.text; scroll(); return done(); }
+  if (line.speaker !== "customer" || instant) { text.textContent = line.text; scroll(); return done(); }
   const step = Math.max(1, Math.ceil(line.text.length / 30));  // ~0.9 s typing effect
   let n = 0;
   const t = setInterval(() => {
     if (id !== callId) return clearInterval(t);
     n += step;
-    p.textContent = line.text.slice(0, n);
+    text.textContent = line.text.slice(0, n);
     scroll();
     if (n >= line.text.length) { clearInterval(t); done(); }
   }, 30);
@@ -152,6 +160,7 @@ function startTimer() {
 
 function setLive(on) {
   els.top.classList.toggle("on", on);
+  els.status.textContent = on ? "CoPilot is Listening" : "CoPilot is idle";
   els.start.disabled = on;
   els.select.disabled = on;
   if (!on) clearInterval(timerHandle);
@@ -239,9 +248,8 @@ function clearAll() {
   lastRendered = reqSeq;
   els.timer.textContent = "00:00";
   els.banner.hidden = true;
-  els.summary.hidden = true;
+  hidePopups();
   els.transcript.replaceChildren();
-  CARDS.forEach(listening);
 }
 
 async function endCall(scenarioId, id) {
@@ -262,7 +270,7 @@ async function endCall(scenarioId, id) {
     els.summaryList.replaceChildren(el("li", null, "Summary unavailable"));
     els.saved.textContent = "";
   }
-  els.summary.hidden = false;
+  showPopup("summary");
   els.summary.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -311,4 +319,3 @@ fetch("/api/scenarios").then((r) => r.json()).then((list) => {
   els.select.append(new Option("🎤 Live call (mic)", "live"));
   els.start.disabled = false;
 });
-CARDS.forEach(listening);

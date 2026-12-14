@@ -21,6 +21,8 @@ def test_found_shows_first_question(db):
     s = build_state([], fake(cnic=C1), db)
     assert s["customer_status"] == "found"
     assert s["customer"]["cnic_masked"] == "•••••-•••••••-1" and s["customer"]["card"]["last4"] == "4821"
+    assert "photo" in s["customer"] and s["customer"]["accounts"]
+    assert {"dob", "address", "customer_since"} <= set(s["customer"])
     assert "walida" in s["security"]["question"] and s["security"]["status"] == "pending"
 
 

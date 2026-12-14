@@ -7,6 +7,29 @@
     "phone": "0300-1234567",
     "account_opened": "2019-03-14",
     "kyc_complete": true,
+    "dob": "1988-06-21",
+    "address": "House 14, Block 5, Gulshan-e-Iqbal, Karachi",
+    "customer_since": "2019-03-14",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK20DEMO0001000100033748",
+        "currency": "PKR",
+        "balance": 245300,
+        "status": "active",
+        "opened": "2019-03-14",
+        "branch": "Gulshan-e-Iqbal, Karachi"
+      },
+      {
+        "type": "Foreign Currency (USD)",
+        "iban": "PK23DEMO0001000200033749",
+        "currency": "USD",
+        "balance": 1850,
+        "status": "active",
+        "opened": "2021-02-10",
+        "branch": "Gulshan-e-Iqbal, Karachi"
+      }
+    ],
     "card": {
       "last4": "4821",
       "type": "Gold",
@@ -37,6 +60,20 @@
     "phone": "0321-7654321",
     "account_opened": "2021-07-02",
     "kyc_complete": true,
+    "dob": "1993-11-02",
+    "address": "Flat 3B, Gulberg III, Lahore",
+    "customer_since": "2021-07-02",
+    "accounts": [
+      {
+        "type": "Savings",
+        "iban": "PK27DEMO0002000100013560",
+        "currency": "PKR",
+        "balance": 512750,
+        "status": "active",
+        "opened": "2021-07-02",
+        "branch": "Gulberg, Lahore"
+      }
+    ],
     "card": {
       "last4": "1937",
       "type": "Classic",
@@ -63,6 +100,20 @@
     "phone": "0333-2468135",
     "account_opened": "2026-11-15",
     "kyc_complete": true,
+    "dob": "1999-01-17",
+    "address": "House 7, Street 22, G-11/2, Islamabad",
+    "customer_since": "2026-11-15",
+    "accounts": [
+      {
+        "type": "Asaan",
+        "iban": "PK34DEMO0003000100038515",
+        "currency": "PKR",
+        "balance": 18400,
+        "status": "active",
+        "opened": "2026-11-15",
+        "branch": "Blue Area, Islamabad"
+      }
+    ],
     "card": {
       "last4": "5502",
       "type": "Classic",
@@ -89,6 +140,29 @@
     "phone": "0301-3344556",
     "account_opened": "2018-05-20",
     "kyc_complete": true,
+    "dob": "1979-09-30",
+    "address": "Bungalow 21, Khayaban-e-Shamsheer, DHA Phase 5, Karachi",
+    "customer_since": "2018-05-20",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK41DEMO0004000100053971",
+        "currency": "PKR",
+        "balance": 1840000,
+        "status": "active",
+        "opened": "2018-05-20",
+        "branch": "Clifton, Karachi"
+      },
+      {
+        "type": "Term Deposit",
+        "iban": "PK44DEMO0004000200053972",
+        "currency": "PKR",
+        "balance": 5000000,
+        "status": "active",
+        "opened": "2023-07-01",
+        "branch": "Clifton, Karachi"
+      }
+    ],
     "card": {
       "last4": "7710",
       "type": "Platinum",
@@ -115,6 +189,20 @@
     "phone": "0322-9988776",
     "account_opened": "2020-01-11",
     "kyc_complete": true,
+    "dob": "1985-04-12",
+    "address": "House 9, Johar Town Block G, Lahore",
+    "customer_since": "2020-01-11",
+    "accounts": [
+      {
+        "type": "Islamic Savings",
+        "iban": "PK48DEMO0005000100021148",
+        "currency": "PKR",
+        "balance": 386900,
+        "status": "active",
+        "opened": "2020-01-11",
+        "branch": "Johar Town, Lahore"
+      }
+    ],
     "card": {
       "last4": "3021",
       "type": "Gold",
@@ -141,6 +229,20 @@
     "phone": "0302-5566778",
     "account_opened": "2022-09-03",
     "kyc_complete": false,
+    "dob": "1996-08-08",
+    "address": "Flat 11, Nazimabad No. 3, Karachi",
+    "customer_since": "2022-09-03",
+    "accounts": [
+      {
+        "type": "Savings",
+        "iban": "PK55DEMO0006000100046439",
+        "currency": "PKR",
+        "balance": 97250,
+        "status": "active",
+        "opened": "2022-09-03",
+        "branch": "Nazimabad, Karachi"
+      }
+    ],
     "card": {
       "last4": "6634",
       "type": "Classic",
@@ -167,6 +269,29 @@
     "phone": "0334-1122334",
     "account_opened": "2017-11-27",
     "kyc_complete": true,
+    "dob": "1975-12-05",
+    "address": "House 33, Satellite Town, Rawalpindi",
+    "customer_since": "2017-11-27",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK62DEMO0007000100064016",
+        "currency": "PKR",
+        "balance": 734100,
+        "status": "active",
+        "opened": "2017-11-27",
+        "branch": "Saddar, Rawalpindi"
+      },
+      {
+        "type": "Savings",
+        "iban": "PK65DEMO0007000200064017",
+        "currency": "PKR",
+        "balance": 1250000,
+        "status": "active",
+        "opened": "2019-05-14",
+        "branch": "Saddar, Rawalpindi"
+      }
+    ],
     "card": {
       "last4": "9145",
       "type": "Gold",
@@ -197,6 +322,20 @@
     "phone": "0323-4455667",
     "account_opened": "2023-02-14",
     "kyc_complete": true,
+    "dob": "2001-02-26",
+    "address": "House 5, Samanabad, Lahore",
+    "customer_since": "2023-02-14",
+    "accounts": [
+      {
+        "type": "Asaan",
+        "iban": "PK69DEMO0008000100016017",
+        "currency": "PKR",
+        "balance": 23800,
+        "status": "active",
+        "opened": "2023-02-14",
+        "branch": "Samanabad, Lahore"
+      }
+    ],
     "card": {
       "last4": "2288",
       "type": "Classic",
@@ -223,6 +362,29 @@
     "phone": "0300-7788990",
     "account_opened": "2016-06-30",
     "kyc_complete": true,
+    "dob": "1972-07-19",
+    "address": "Bungalow 4, Block 2, PECHS, Karachi",
+    "customer_since": "2016-06-30",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK76DEMO0009000100035092",
+        "currency": "PKR",
+        "balance": 3120400,
+        "status": "active",
+        "opened": "2016-06-30",
+        "branch": "Shahrah-e-Faisal, Karachi"
+      },
+      {
+        "type": "Foreign Currency (USD)",
+        "iban": "PK79DEMO0009000200035093",
+        "currency": "USD",
+        "balance": 14200,
+        "status": "active",
+        "opened": "2018-03-22",
+        "branch": "Shahrah-e-Faisal, Karachi"
+      }
+    ],
     "card": {
       "last4": "5013",
       "type": "Platinum",
@@ -249,6 +411,20 @@
     "phone": "0335-3355779",
     "account_opened": "2024-04-08",
     "kyc_complete": false,
+    "dob": "1998-10-11",
+    "address": "House 18, Street 4, F-10/3, Islamabad",
+    "customer_since": "2024-04-08",
+    "accounts": [
+      {
+        "type": "Savings",
+        "iban": "PK83DEMO0010000100058815",
+        "currency": "PKR",
+        "balance": 156000,
+        "status": "active",
+        "opened": "2024-04-08",
+        "branch": "F-10 Markaz, Islamabad"
+      }
+    ],
     "card": {
       "last4": "8402",
       "type": "Classic",
@@ -275,6 +451,29 @@
     "phone": "0306-2244668",
     "account_opened": "2019-10-19",
     "kyc_complete": true,
+    "dob": "1983-03-03",
+    "address": "House 61, Peoples Colony No. 1, Faisalabad",
+    "customer_since": "2019-10-19",
+    "accounts": [
+      {
+        "type": "Islamic Savings",
+        "iban": "PK90DEMO0011000100008163",
+        "currency": "PKR",
+        "balance": 642300,
+        "status": "active",
+        "opened": "2019-10-19",
+        "branch": "D Ground, Faisalabad"
+      },
+      {
+        "type": "Term Deposit",
+        "iban": "PK93DEMO0011000200008164",
+        "currency": "PKR",
+        "balance": 2000000,
+        "status": "active",
+        "opened": "2022-01-15",
+        "branch": "D Ground, Faisalabad"
+      }
+    ],
     "card": {
       "last4": "1166",
       "type": "Gold",
@@ -301,6 +500,20 @@
     "phone": "0303-6677889",
     "account_opened": "2021-12-01",
     "kyc_complete": true,
+    "dob": "1994-05-24",
+    "address": "Flat 7C, Bahadurabad, Karachi",
+    "customer_since": "2021-12-01",
+    "accounts": [
+      {
+        "type": "Savings",
+        "iban": "PK97DEMO0012000100032131",
+        "currency": "PKR",
+        "balance": 211900,
+        "status": "active",
+        "opened": "2021-12-01",
+        "branch": "Bahadurabad, Karachi"
+      }
+    ],
     "card": {
       "last4": "4590",
       "type": "Classic",
@@ -327,6 +540,20 @@
     "phone": "0307-8899001",
     "account_opened": "2015-08-15",
     "kyc_complete": true,
+    "dob": "1970-01-28",
+    "address": "House 12, Model Town, Gujranwala",
+    "customer_since": "2015-08-15",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK14DEMO0013000100023640",
+        "currency": "PKR",
+        "balance": 905600,
+        "status": "active",
+        "opened": "2015-08-15",
+        "branch": "GT Road, Gujranwala"
+      }
+    ],
     "card": {
       "last4": "3377",
       "type": "Gold",
@@ -357,6 +584,20 @@
     "phone": "0324-1357913",
     "account_opened": "2022-03-22",
     "kyc_complete": true,
+    "dob": "1997-09-14",
+    "address": "House 25, Wapda Town, Lahore",
+    "customer_since": "2022-03-22",
+    "accounts": [
+      {
+        "type": "Islamic Savings",
+        "iban": "PK21DEMO0014000100042148",
+        "currency": "PKR",
+        "balance": 134750,
+        "status": "active",
+        "opened": "2022-03-22",
+        "branch": "Wapda Town, Lahore"
+      }
+    ],
     "card": {
       "last4": "6021",
       "type": "Classic",
@@ -383,6 +624,29 @@
     "phone": "0345-2468024",
     "account_opened": "2020-07-07",
     "kyc_complete": true,
+    "dob": "1986-11-09",
+    "address": "House 40, Hayatabad Phase 3, Peshawar",
+    "customer_since": "2020-07-07",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK28DEMO0015000100054517",
+        "currency": "PKR",
+        "balance": 478200,
+        "status": "active",
+        "opened": "2020-07-07",
+        "branch": "University Road, Peshawar"
+      },
+      {
+        "type": "Savings",
+        "iban": "PK31DEMO0015000200054518",
+        "currency": "PKR",
+        "balance": 820000,
+        "status": "active",
+        "opened": "2021-09-30",
+        "branch": "University Road, Peshawar"
+      }
+    ],
     "card": {
       "last4": "7788",
       "type": "Gold",
@@ -409,6 +673,20 @@
     "phone": "0304-9753197",
     "account_opened": "2025-01-30",
     "kyc_complete": true,
+    "dob": "2002-06-01",
+    "address": "Flat 2, North Karachi Sector 11-A, Karachi",
+    "customer_since": "2025-01-30",
+    "accounts": [
+      {
+        "type": "Asaan",
+        "iban": "PK35DEMO0016000100020616",
+        "currency": "PKR",
+        "balance": 9650,
+        "status": "active",
+        "opened": "2025-01-30",
+        "branch": "North Karachi, Karachi"
+      }
+    ],
     "card": {
       "last4": "2945",
       "type": "Classic",
@@ -435,6 +713,29 @@
     "phone": "0346-1928374",
     "account_opened": "2018-12-12",
     "kyc_complete": true,
+    "dob": "1980-02-16",
+    "address": "House 8, Jinnah Town, Quetta",
+    "customer_since": "2018-12-12",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK42DEMO0017000100061671",
+        "currency": "PKR",
+        "balance": 367400,
+        "status": "active",
+        "opened": "2018-12-12",
+        "branch": "Jinnah Road, Quetta"
+      },
+      {
+        "type": "Savings",
+        "iban": "PK45DEMO0017000200061672",
+        "currency": "PKR",
+        "balance": 41200,
+        "status": "dormant",
+        "opened": "2019-04-02",
+        "branch": "Jinnah Road, Quetta"
+      }
+    ],
     "card": {
       "last4": "8810",
       "type": "Gold",
@@ -461,6 +762,20 @@
     "phone": "0305-5647382",
     "account_opened": "2023-08-25",
     "kyc_complete": true,
+    "dob": "1999-12-20",
+    "address": "House 15, Latifabad Unit 7, Hyderabad",
+    "customer_since": "2023-08-25",
+    "accounts": [
+      {
+        "type": "Savings",
+        "iban": "PK49DEMO0018000100010515",
+        "currency": "PKR",
+        "balance": 68300,
+        "status": "active",
+        "opened": "2023-08-25",
+        "branch": "Latifabad, Hyderabad"
+      }
+    ],
     "card": {
       "last4": "1502",
       "type": "Classic",
@@ -487,6 +802,29 @@
     "phone": "0325-6574839",
     "account_opened": "2017-04-04",
     "kyc_complete": true,
+    "dob": "1977-08-27",
+    "address": "House 3, DHA Phase 4, Lahore",
+    "customer_since": "2017-04-04",
+    "accounts": [
+      {
+        "type": "Current",
+        "iban": "PK56DEMO0019000100046586",
+        "currency": "PKR",
+        "balance": 2640000,
+        "status": "active",
+        "opened": "2017-04-04",
+        "branch": "DHA, Lahore"
+      },
+      {
+        "type": "Term Deposit",
+        "iban": "PK59DEMO0019000200046587",
+        "currency": "PKR",
+        "balance": 10000000,
+        "status": "active",
+        "opened": "2020-11-20",
+        "branch": "DHA, Lahore"
+      }
+    ],
     "card": {
       "last4": "6655",
       "type": "Platinum",
@@ -513,6 +851,20 @@
     "phone": "0336-8473625",
     "account_opened": "2024-10-10",
     "kyc_complete": true,
+    "dob": "1995-03-07",
+    "address": "House 27, Street 9, I-8/2, Islamabad",
+    "customer_since": "2024-10-10",
+    "accounts": [
+      {
+        "type": "Islamic Savings",
+        "iban": "PK63DEMO0020000100023794",
+        "currency": "PKR",
+        "balance": 288500,
+        "status": "active",
+        "opened": "2024-10-10",
+        "branch": "I-8 Markaz, Islamabad"
+      }
+    ],
     "card": {
       "last4": "3399",
       "type": "Classic",

@@ -1,7 +1,7 @@
 import json
 import sqlite3
 
-from app.bank import find_customer, mask_cnic, normalize_cnic, security_question, verify
+from app.bank import SEED_PATH, find_customer, mask_cnic, mask_iban, normalize_cnic, security_question, verify
 
 
 def test_normalize_cnic():
@@ -24,6 +24,33 @@ def test_find_customer_found(db):
     assert c["name"] == "Ali Raza" and c["card"]["last4"] == "4821"
     assert c["kyc_complete"] is True and c["card"]["intl_enabled"] is False
     assert "Shabana" not in json.dumps(c)
+
+
+ACCOUNT_TYPES = {"Current", "Savings", "Asaan", "Islamic Savings", "Foreign Currency (USD)", "Term Deposit"}
+
+
+def test_seed_accounts(db):
+    seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+    for c in seed:
+        accts = find_customer(c["cnic"], db)["accounts"]
+        assert 1 <= len(accts) <= 2, c["id"]
+        assert {a["type"] for a in accts} <= ACCOUNT_TYPES
+        assert accts[0]["opened"] == c["account_opened"]  # primary account drives eligibility
+    assert {a["type"] for c in seed for a in c["accounts"]} == ACCOUNT_TYPES  # every type shown somewhere
+
+
+def test_find_customer_profile(db):
+    c = find_customer("4210112345671", db)
+    assert c["photo"] is None  # no portrait yet, so the UI shows initials instead of a 404
+    assert c["dob"] and c["address"] and c["customer_since"]
+    a = c["accounts"][0]
+    assert set(a) == {"type", "iban_masked", "currency", "balance", "status", "opened", "branch"}
+    full_iban = json.loads(SEED_PATH.read_text(encoding="utf-8"))[0]["accounts"][0]["iban"]
+    assert a["iban_masked"] == mask_iban(full_iban) and full_iban not in json.dumps(c)
+
+
+def test_mask_iban():
+    assert mask_iban("PK36DEMO0000001234564821") == "PK** DEMO **** **** **** 4821"
 
 
 def test_find_customer_missing(db):

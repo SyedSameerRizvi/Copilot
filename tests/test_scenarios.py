@@ -25,3 +25,15 @@ def test_scenario(sid, db):
     assert security_question(s["customer_id"], 1, db) in agent
     if sid == "lost_card":
         assert security_question(s["customer_id"], 2, db) in agent
+
+
+AUDIO_DIR = DATA_DIR.parent / "static" / "audio"
+
+
+@pytest.mark.parametrize("sid", IDS)
+def test_scenario_voices(sid):
+    s = json.loads((SCEN_DIR / f"{sid}.json").read_text(encoding="utf-8"))
+    assert set(s["voices"]) == {"agent", "customer"} and s["voices"]["agent"] != s["voices"]["customer"]
+    for i, l in enumerate(s["lines"]):
+        assert re.search(r"[؀-ۿ]", l["say"]), f"line {i} needs Urdu-script voice text"
+        assert (AUDIO_DIR / sid / f"{i:02d}.mp3").stat().st_size > 1000, f"run tools/make_voices.py ({sid} line {i})"

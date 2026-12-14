@@ -7,12 +7,17 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DB_PATH = DATA_DIR / "bank.db"
 SEED_PATH = DATA_DIR / "customers.json"
+PHOTOS_DIR = DATA_DIR.parent / "static" / "photos"
 
 SCHEMA = """
 CREATE TABLE customers (
   id TEXT PRIMARY KEY, name TEXT, cnic_digits TEXT UNIQUE, city TEXT, phone TEXT,
   account_opened TEXT, kyc_complete INTEGER, card_last4 TEXT, card_type TEXT,
-  card_status TEXT, intl_enabled INTEGER, daily_limit_pkr INTEGER);
+  card_status TEXT, intl_enabled INTEGER, daily_limit_pkr INTEGER,
+  dob TEXT, address TEXT, customer_since TEXT);
+CREATE TABLE accounts (
+  customer_id TEXT, position INTEGER, type TEXT, iban TEXT, currency TEXT, balance REAL,
+  status TEXT, opened TEXT, branch TEXT, PRIMARY KEY (customer_id, position));
 CREATE TABLE security_questions (
   customer_id TEXT, position INTEGER, question TEXT, answer TEXT,
   PRIMARY KEY (customer_id, position));
@@ -39,10 +44,15 @@ def init_db(db_path=DB_PATH, seed_path=SEED_PATH):
             for c in customers:
                 card = c["card"]
                 con.execute(
-                    "INSERT INTO customers VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    "INSERT INTO customers VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     (c["id"], c["name"], normalize_cnic(c["cnic"]), c["city"], c["phone"],
                      c["account_opened"], c["kyc_complete"], card["last4"], card["type"],
-                     card["status"], card["intl_enabled"], card["daily_limit_pkr"]))
+                     card["status"], card["intl_enabled"], card["daily_limit_pkr"],
+                     c["dob"], c["address"], c["customer_since"]))
+                con.executemany(
+                    "INSERT INTO accounts VALUES (?,?,?,?,?,?,?,?,?)",
+                    [(c["id"], i, a["type"], a["iban"], a["currency"], a["balance"], a["status"],
+                      a["opened"], a["branch"]) for i, a in enumerate(c["accounts"], 1)])
                 con.executemany(
                     "INSERT INTO security_questions VALUES (?,?,?,?)",
                     [(c["id"], i, q["question"], q["answer"])
@@ -51,13 +61,22 @@ def init_db(db_path=DB_PATH, seed_path=SEED_PATH):
         con.close()
 
 
-def _query(db_path, sql, args):
+def mask_iban(iban):
+    return "PK** DEMO **** **** **** " + iban[-4:]
+
+
+def _query_all(db_path, sql, args):
     con = sqlite3.connect(db_path)
     con.row_factory = sqlite3.Row
     try:
-        return con.execute(sql, args).fetchone()
+        return con.execute(sql, args).fetchall()
     finally:
         con.close()
+
+
+def _query(db_path, sql, args):
+    rows = _query_all(db_path, sql, args)
+    return rows[0] if rows else None
 
 
 def find_customer(cnic, db_path=DB_PATH):
@@ -74,6 +93,12 @@ def find_customer(cnic, db_path=DB_PATH):
         "kyc_complete": bool(r["kyc_complete"]),
         "card": {"last4": r["card_last4"], "type": r["card_type"], "status": r["card_status"],
                  "intl_enabled": bool(r["intl_enabled"]), "daily_limit_pkr": r["daily_limit_pkr"]},
+        "dob": r["dob"], "address": r["address"], "customer_since": r["customer_since"],
+        "photo": f"/static/photos/{r['id']}.jpg" if (PHOTOS_DIR / f"{r['id']}.jpg").exists() else None,
+        "accounts": [{"type": a["type"], "iban_masked": mask_iban(a["iban"]), "currency": a["currency"],
+                      "balance": a["balance"], "status": a["status"], "opened": a["opened"],
+                      "branch": a["branch"]} for a in _query_all(
+                          db_path, "SELECT * FROM accounts WHERE customer_id = ? ORDER BY position", (r["id"],))],
     }
 
 

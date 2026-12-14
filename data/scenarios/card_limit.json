@@ -2,19 +2,88 @@
   "id": "card_limit",
   "title": "Raise card limit (not eligible)",
   "customer_id": "C003",
+  "voices": {
+    "agent": "ur-PK-UzmaNeural",
+    "customer": "ur-PK-AsadNeural"
+  },
   "lines": [
-    {"speaker": "agent", "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakta hoon?", "pause_ms": 1800},
-    {"speaker": "customer", "text": "Walaikum assalam. Mujhe apne card ki limit ke baare mein poochna tha.", "pause_ms": 2200},
-    {"speaker": "agent", "text": "Ji zaroor. Apna naam aur CNIC number bata dein.", "pause_ms": 1800},
-    {"speaker": "customer", "text": "Bilal Ahmed, CNIC 61101-2468135-3.", "pause_ms": 2400},
-    {"speaker": "agent", "text": "Shukriya. Verification ke liye: Aapki walida (mother) ka naam kya hai?", "pause_ms": 2000},
-    {"speaker": "customer", "text": "Farzana Ahmed.", "pause_ms": 1500},
-    {"speaker": "agent", "text": "Shukriya, aap verify ho gaye hain. Bataiye?", "pause_ms": 1600},
-    {"speaker": "customer", "text": "Meri daily limit pachaas hazaar hai, mujhe isay barha kar 2 lakh karwana hai. Card limit raise kar dein.", "pause_ms": 3000},
-    {"speaker": "agent", "text": "Main check kar raha hoon. Aapka account kab khula tha?", "pause_ms": 2000},
-    {"speaker": "customer", "text": "Abhi November mein hi khulwaya hai.", "pause_ms": 1800},
-    {"speaker": "agent", "text": "Maazrat Bilal sahab, limit barhane ke liye account kam az kam 6 mahine purana hona chahiye.", "pause_ms": 2600},
-    {"speaker": "customer", "text": "Acha, to phir kab ho sakta hai?", "pause_ms": 1600},
-    {"speaker": "agent", "text": "17 May 2027 ke baad aap dobara call karein, main abhi aapke liye callback reminder note kar raha hoon.", "pause_ms": 2600}
+    {
+      "speaker": "agent",
+      "text": "Assalam o alaikum, Demo Bank. Main aapki kya madad kar sakti hoon?",
+      "pause_ms": 1800,
+      "say": "السلام علیکم، ڈیمو بینک۔ میں آپ کی کیا مدد کر سکتی ہوں؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Walaikum assalam. Mujhe apne card ki limit ke baare mein poochna tha.",
+      "pause_ms": 2200,
+      "say": "وعلیکم السلام۔ مجھے اپنے کارڈ کی لمٹ کے بارے میں پوچھنا تھا۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Ji zaroor. Apna naam aur CNIC number bata dein.",
+      "pause_ms": 1800,
+      "say": "جی ضرور۔ اپنا نام اور شناختی کارڈ نمبر بتا دیں۔"
+    },
+    {
+      "speaker": "customer",
+      "text": "Bilal Ahmed, CNIC 61101-2468135-3.",
+      "pause_ms": 2400,
+      "say": "بلال احمد، شناختی کارڈ، چھ ایک ایک صفر ایک، دو چار چھ آٹھ ایک تین پانچ، تین۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Shukriya. Verification ke liye: Aapki walida (mother) ka naam kya hai?",
+      "pause_ms": 2000,
+      "say": "شکریہ۔ تصدیق کے لیے، آپ کی والدہ کا نام کیا ہے؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Farzana Ahmed.",
+      "pause_ms": 1500,
+      "say": "فرزانہ احمد۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Shukriya, aap verify ho gaye hain. Bataiye?",
+      "pause_ms": 1600,
+      "say": "شکریہ، آپ کی تصدیق ہو گئی ہے۔ بتائیے؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Meri daily limit pachaas hazaar hai, mujhe isay barha kar 2 lakh karwana hai. Card limit raise kar dein.",
+      "pause_ms": 3000,
+      "say": "میری ڈیلی لمٹ پچاس ہزار ہے، مجھے اسے بڑھا کر دو لاکھ کروانا ہے۔ کارڈ لمٹ بڑھا دیں۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Main check kar rahi hoon. Aapka account kab khula tha?",
+      "pause_ms": 2000,
+      "say": "میں چیک کر رہی ہوں۔ آپ کا اکاؤنٹ کب کھلا تھا؟"
+    },
+    {
+      "speaker": "customer",
+      "text": "Abhi November mein hi khulwaya hai.",
+      "pause_ms": 1800,
+      "say": "ابھی نومبر میں ہی کھلوایا ہے۔"
+    },
+    {
+      "speaker": "agent",
+      "text": "Maazrat Bilal sahab, limit barhane ke liye account kam az kam 6 mahine purana hona chahiye.",
+      "pause_ms": 2600,
+      "say": "معذرت بلال صاحب، لمٹ بڑھانے کے لیے اکاؤنٹ کم از کم چھ مہینے پرانا ہونا چاہیے۔"
+    },
+    {
+      "speaker": "customer",
+      "text": "Acha, to phir kab ho sakta hai?",
+      "pause_ms": 1600,
+      "say": "اچھا، تو پھر کب ہو سکتا ہے؟"
+    },
+    {
+      "speaker": "agent",
+      "text": "17 May 2027 ke baad aap dobara call karein, main abhi aapke liye callback reminder note kar rahi hoon.",
+      "pause_ms": 2600,
+      "say": "سترہ مئی دو ہزار ستائیس کے بعد آپ دوبارہ کال کریں، میں ابھی آپ کے لیے کال بیک ریمائنڈر نوٹ کر رہی ہوں۔"
+    }
   ]
 }

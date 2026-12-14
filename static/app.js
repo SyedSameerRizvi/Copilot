@@ -2,7 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 const els = { select: $("scenario"), start: $("start"), reset: $("reset"), top: $("top"), timer: $("timer"),
-  banner: $("banner"), transcript: $("transcript"), summary: $("summary"), summaryList: $("summary-list"), saved: $("saved"),
+  banner: $("banner"), transcript: $("transcript"), summary: $("card-summary"), status: $("status-text"), summaryList: $("summary-list"), saved: $("saved"),
   liveControls: $("live-controls"), recCustomer: $("rec-customer"), recAgent: $("rec-agent"), endCall: $("end-call") };
 const CARDS = ["customer", "security", "request", "policy"];
 
@@ -13,6 +13,9 @@ let lines = [];
 let lastState = null;
 let pending = Promise.resolve();
 let timerHandle = null;
+const voice = new Audio();  // plays the pre-generated scenario lines (static/audio)
+let playedClips = [];  // scenario mp3 URLs played this call, for Save audio
+let callRec = null, callChunks = [];  // live mode: whole-call mic recording, for Save audio
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -25,26 +28,125 @@ function setCard(name, badge, nodes) {
   const card = $("card-" + name);
   const before = card.textContent;
   card.querySelector(".badge").textContent = badge || "";
-  card.querySelector(".body").replaceChildren(...nodes);
+  const body = card.querySelector(".body"), scrollTop = body.scrollTop;
+  body.replaceChildren(...nodes);
+  body.scrollTop = scrollTop;
   if (before !== card.textContent && card.dataset.filled === "1") {
-    card.classList.remove("flash");
-    void card.offsetWidth;  // restart the animation
-    card.classList.add("flash");
+    const target = card;
+    target.classList.remove("flash");
+    void target.offsetWidth;  // restart the animation
+    target.classList.add("flash");
   }
   card.dataset.filled = "1";
+  showPopup(name);
 }
 
-function listening(name) {
-  const card = $("card-" + name);
-  card.dataset.filled = "";
-  card.querySelector(".badge").textContent = "";
-  card.querySelector(".body").replaceChildren(el("p", "placeholder", "Listening…"));
+// ---- Pop-up controls: drag by the title bar; close for the rest of the call.
+const closed = new Set();
+
+function showPopup(name) {
+  if (!closed.has(name)) $("card-" + name).hidden = false;
+}
+
+$("stage").addEventListener("click", (e) => {
+  const card = e.target.closest(".popup");
+  if (card && e.target.closest(".close")) { closed.add(card.id.slice(5)); card.hidden = true; }
+});
+
+$("stage").addEventListener("pointerdown", (e) => {
+  const bar = e.target.closest(".popup-bar");
+  if (!bar || e.target.closest("button") || innerWidth < 700) return;  // tiny windows: no drag, nothing gets lost off-screen
+  const card = bar.parentElement, r = card.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  bar.setPointerCapture(e.pointerId);
+  const move = (m) => {
+    if (!card.classList.contains("dragged")) {
+      if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 4) return;  // a plain click must not undock it
+      Object.assign(card.style, { width: r.width + "px", height: r.height + "px" });
+      card.classList.add("dragged");
+    }
+    card.style.left = Math.min(Math.max(m.clientX - dx, 0), Math.max(0, innerWidth - r.width)) + "px";  // keep close reachable
+    card.style.top = Math.min(Math.max(m.clientY - dy, 0), innerHeight - 40) + "px";
+  };
+  bar.addEventListener("pointermove", move);
+  bar.addEventListener("lostpointercapture", () => bar.removeEventListener("pointermove", move), { once: true });  // pointerup or cancel
+});
+
+function hidePopups() {
+  closed.clear();
+  document.querySelectorAll(".popup").forEach((p) => {
+    p.hidden = true;
+    p.classList.remove("dragged");
+    p.removeAttribute("style");
+  });
+  CARDS.forEach((name) => {
+    const card = $("card-" + name);
+    card.dataset.filled = "";
+    card.querySelector(".badge").textContent = "";
+    card.querySelector(".body").replaceChildren();
+  });
+}
+
+function formatDate(value) {
+  if (!value) return "Not available";
+  const date = new Date(value + "T00:00:00");
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function detail(label, value) {
+  const item = el("div", "detail");
+  item.append(el("dt", null, label), el("dd", null, value || "Not available"));
+  return item;
+}
+
+function customerProfile(c, security) {
+  const identity = el("div", "identity");
+  const avatar = el("div", "avatar", (c.name || "Customer").split(/\s+/).filter(Boolean).slice(0, 2).map(n => n[0]).join(""));
+  // Only local demo portraits are loaded; initials remain underneath on a missing image.
+  if (/^\/static\/photos\/[a-zA-Z0-9_-]+\.jpg$/.test(c.photo || "")) {
+    const photo = el("img");
+    photo.alt = "";
+    photo.addEventListener("error", () => photo.remove(), { once: true });
+    photo.src = c.photo;
+    avatar.append(photo);
+  }
+  const title = el("div");
+  title.append(el("p", "eyebrow", "DEMO BANK CUSTOMER"), el("p", "name", c.name), el("p", "muted", c.city));
+  identity.append(avatar, title);
+  const details = el("dl", "profile-details");
+  details.append(detail("CNIC", c.cnic_masked), detail("Date of birth", formatDate(c.dob)),
+    detail("Customer since", formatDate(c.customer_since)), detail("Address", c.address || c.city));
+  const question = el("div", "security-question");
+  question.append(el("p", "eyebrow", "SECURITY QUESTION"), el("p", null, security?.question || "Waiting for security question"));
+  const accounts = el("div", "accounts");
+  const list = Array.isArray(c.accounts) ? c.accounts : [];
+  accounts.append(el("h3", null, "Accounts" + (list.length ? ` · ${list.length}` : "")));
+  if (!list.length) accounts.append(el("p", "muted", "Account details are not available yet."));
+  for (const account of list) {
+    const item = el("article", "account");
+    const heading = el("div", "account-heading");
+    heading.append(el("h4", null, account.type), el("span", "account-status", account.status));
+    const balance = typeof account.balance === "number" && Number.isFinite(account.balance)
+      ? account.balance.toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
+    item.append(heading, el("p", "iban", account.iban_masked), el("p", "balance", `${account.currency || ""} ${balance}`));
+    const meta = el("dl", "account-meta");
+    meta.append(detail("Opened", formatDate(account.opened)), detail("Branch", account.branch));
+    item.append(meta);
+    accounts.append(item);
+  }
+  const nodes = [identity, details, question, accounts];
+  if (c.card) nodes.push(el("p", "card-note", `Debit card ••${c.card.last4} · ${c.card.type} · ${c.card.status}`));
+  return nodes;
+}
+
+async function readJSON(response) {
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
 }
 
 function render(s) {
   if (s.copilot_error) {  // keep the last good panels; transcript keeps playing
     els.banner.textContent = s.copilot_error === "LLM not configured"
-      ? "⚠ LLM not configured: add LLM_API_KEY to .env. The transcript keeps playing."
+      ? "Copilot unavailable: add LLM_API_KEY to .env. The transcript keeps playing."
       : "⚠ Copilot unavailable, retrying on the next line.";
     els.banner.hidden = false;
     return;
@@ -56,13 +158,8 @@ function render(s) {
   if (s.customer_status === "not_found") {
     setCard("customer", "", [el("p", "alert", "Customer not found. Check CNIC.")]);
   } else if (s.customer) {
-    const c = s.customer, card = c.card;
-    setCard("customer", "✓ auto-filled", [
-      el("p", "name", c.name),
-      el("p", "muted", `CNIC ${c.cnic_masked} · ${c.city}`),
-      el("p", null, `Debit card ••${card.last4} · ${card.status[0].toUpperCase() + card.status.slice(1)} · ${card.type}`),
-    ]);
-  } else listening("customer");
+    setCard("customer", "Record found", customerProfile(s.customer, s.security));
+  }
 
   // 2 Security
   const sec = s.security;
@@ -75,7 +172,7 @@ function render(s) {
     else nodes.push(el("p", "muted", "Waiting for the customer's answer…"));
     nodes.push(el("p", "muted", "Question the customer set when opening the account."));
     setCard("security", sec.status === "verified" ? "✓ Verified" : "", nodes);
-  } else listening("security");
+  }
 
   // 3 Request
   if (s.request) {
@@ -91,7 +188,7 @@ function render(s) {
       nodes.push(el("p", "muted", sec.status === "failed" ? "Not checked: verification failed." : "Waiting for verification"));
     }
     setCard("request", badge, nodes);
-  } else listening("request");
+  }
 
   // 4 Policy
   if (s.policy) {
@@ -102,7 +199,7 @@ function render(s) {
       el("p", "muted", "Ask next:"), ul,
       el("p", "action", "Then: " + s.policy.agent_action),
     ]);
-  } else listening("policy");
+  }
 }
 
 function askCopilot() {
@@ -111,30 +208,34 @@ function askCopilot() {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ lines: lines.slice() }),
   })
-    .then((r) => r.json())
+    .then(readJSON)
     .then((s) => {
       if (id !== callId || seq <= lastRendered) return;  // stale call or out-of-order response
       lastRendered = seq;
       render(s);
     })
-    .catch(() => { if (id === callId) render({ copilot_error: "Copilot unavailable" }); });
+    .catch(() => {
+      if (id !== callId || seq <= lastRendered) return;
+      lastRendered = seq;
+      render({ copilot_error: "Copilot unavailable" });
+    });
 }
 
 function addLine(line, id, done, instant) {
   const msg = el("div", "msg " + line.speaker);
-  msg.append(el("div", "who", line.speaker === "agent" ? "Agent" : "Customer"));
-  const p = el("p");
-  p.dir = "auto";  // live lines come back in Urdu script (right-to-left)
+  const p = el("p"), text = el("span");
+  text.dir = "auto";  // live lines come back in Urdu script (right-to-left)
+  p.append(el("b", null, line.speaker === "agent" ? "Agent:" : "Caller:"), text);
   msg.append(p);
   els.transcript.append(msg);
   const scroll = () => { els.transcript.scrollTop = els.transcript.scrollHeight; };
-  if (line.speaker !== "customer" || instant) { p.textContent = line.text; scroll(); return done(); }
+  if (line.speaker !== "customer" || instant) { text.textContent = line.text; scroll(); return done(); }
   const step = Math.max(1, Math.ceil(line.text.length / 30));  // ~0.9 s typing effect
   let n = 0;
   const t = setInterval(() => {
     if (id !== callId) return clearInterval(t);
     n += step;
-    p.textContent = line.text.slice(0, n);
+    text.textContent = line.text.slice(0, n);
     scroll();
     if (n >= line.text.length) { clearInterval(t); done(); }
   }, 30);
@@ -151,6 +252,7 @@ function startTimer() {
 
 function setLive(on) {
   els.top.classList.toggle("on", on);
+  els.status.textContent = on ? "CoPilot is Listening" : "CoPilot is idle";
   els.start.disabled = on;
   els.select.disabled = on;
   if (!on) clearInterval(timerHandle);
@@ -171,6 +273,7 @@ function updateRecButtons() {
 
 function stopLive() {
   if (recorder) { recorder.onstop = null; recorder.stop(); recorder = null; }
+  if (callRec) { callRec.stop(); callRec = null; }
   if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
   sttChain = Promise.resolve();
   els.liveControls.hidden = true;
@@ -185,6 +288,11 @@ async function startLive(id) {
     return;
   }
   if (id !== callId) return stopLive();
+  const chunks = callChunks = [];  // a late chunk from an old call lands in its own array, not this one
+  callRec = new MediaRecorder(stream);
+  callRec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  callRec.onstop = updateSaveButtons;
+  callRec.start();
   els.liveControls.hidden = false;
 }
 
@@ -198,7 +306,7 @@ function toggleRec(speaker) {
     const blob = new Blob(chunks, { type: r.mimeType });
     if (id !== callId || !blob.size) return;
     const reply = fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": r.mimeType }, body: blob })
-      .then((x) => x.json()).catch(() => ({ text: "", error: "Speech-to-text unavailable" }));
+      .then(readJSON).catch(() => ({ text: "", error: "Speech-to-text unavailable" }));
     sttChain = sttChain.then(() => reply).then((res) => {  // append in recorded order
       if (id !== callId) return;
       if (res.error) showBanner("⚠ " + res.error);
@@ -206,6 +314,7 @@ function toggleRec(speaker) {
       const line = { speaker, text: res.text };
       addLine(line, id, () => {}, true);
       lines.push(line);
+      updateSaveButtons();
       if (speaker === "customer") askCopilot();
     });
   };
@@ -228,18 +337,47 @@ els.endCall.addEventListener("click", async () => {
   endCall("live", id);
 });
 
+// ---- Save the call
+function download(blob, ext) {
+  const d = new Date(), z = (n) => String(n).padStart(2, "0");
+  const a = el("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `call-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${ext}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function updateSaveButtons() {
+  $("save-text").disabled = !lines.length;
+  $("save-audio").disabled = !(playedClips.length || (callChunks.length && !callRec));  // live: once the recorder has stopped
+}
+
+$("save-text").addEventListener("click", () => {
+  const text = lines.map((l) => (l.speaker === "agent" ? "Agent: " : "Caller: ") + l.text).join("\n");
+  download(new Blob([text + "\n"], { type: "text/plain" }), "txt");
+});
+
+$("save-audio").addEventListener("click", async () => {
+  if (callChunks.length) return download(new Blob(callChunks, { type: callChunks[0].type }), "webm");
+  const parts = await Promise.all(playedClips.map((u) => fetch(u).then((r) => r.blob())));
+  download(new Blob(parts, { type: "audio/mpeg" }), "mp3");  // mp3 frames concatenate into one playable file
+});
+
 function clearAll() {
   callId++;
+  voice.pause();
   stopLive();
   setLive(false);
   lines = [];
+  playedClips = [];
+  callChunks = [];
+  updateSaveButtons();
   lastState = null;
   lastRendered = reqSeq;
   els.timer.textContent = "00:00";
   els.banner.hidden = true;
-  els.summary.hidden = true;
+  hidePopups();
   els.transcript.replaceChildren();
-  CARDS.forEach(listening);
 }
 
 async function endCall(scenarioId, id) {
@@ -251,7 +389,7 @@ async function endCall(scenarioId, id) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario_id: scenarioId, lines, final_state: lastState || {} }),
     });
-    const data = await r.json();
+    const data = await readJSON(r);
     if (id !== callId) return;
     els.summaryList.replaceChildren(...data.summary.map((b) => el("li", null, b)));
     els.saved.textContent = "Transcript saved ✓ " + data.saved_as;
@@ -260,7 +398,7 @@ async function endCall(scenarioId, id) {
     els.summaryList.replaceChildren(el("li", null, "Summary unavailable"));
     els.saved.textContent = "";
   }
-  els.summary.hidden = false;
+  showPopup("summary");
   els.summary.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -272,9 +410,9 @@ async function start() {
   if (els.select.value === "live") return startLive(id);
   let scenario;
   try {
-    scenario = await (await fetch("/api/scenarios/" + encodeURIComponent(els.select.value))).json();
+    scenario = await readJSON(await fetch("/api/scenarios/" + encodeURIComponent(els.select.value)));
   } catch {
-    if (id === callId) setLive(false);
+    if (id === callId) { setLive(false); showBanner("Scenario unavailable. Please try again."); }
     return;
   }
   if (id !== callId) return;
@@ -282,11 +420,19 @@ async function start() {
     if (id !== callId) return;
     if (i >= scenario.lines.length) return endCall(scenario.id, id);
     const line = scenario.lines[i];
+    let spoken = false, shown = false, advanced = false;
+    const next = () => {  // advance once: a bad clip can fire both a play() rejection and "error"
+      if (spoken && shown && !advanced && id === callId) { advanced = true; setTimeout(() => play(i + 1), 500); }
+    };
+    voice.onended = voice.onerror = () => { spoken = true; next(); };  // "error" too, or a clip failing mid-play stalls the call
+    const clip = voice.src = `/static/audio/${scenario.id}/${String(i).padStart(2, "0")}.mp3`;
+    voice.play().then(() => { if (id === callId) { playedClips.push(clip); updateSaveButtons(); } }).catch(() => setTimeout(() => { spoken = true; next(); }, line.pause_ms));  // no audio: keep the old timing
     addLine(line, id, () => {
       if (id !== callId) return;
       lines.push({ speaker: line.speaker, text: line.text });
+      updateSaveButtons();
       if (line.speaker === "customer") askCopilot();
-      setTimeout(() => play(i + 1), line.pause_ms);
+      shown = true; next();
     });
   };
   play(0);
@@ -299,9 +445,8 @@ els.reset.addEventListener("click", () => {
 });
 
 els.start.disabled = true;  // until the scenario list has loaded
-fetch("/api/scenarios").then((r) => r.json()).then((list) => {
+fetch("/api/scenarios").then(readJSON).then((list) => {
   list.forEach((s) => els.select.append(new Option(s.title, s.id)));
   els.select.append(new Option("🎤 Live call (mic)", "live"));
   els.start.disabled = false;
-});
-CARDS.forEach(listening);
+}).catch(() => showBanner("Scenarios unavailable. Reload to try again."));

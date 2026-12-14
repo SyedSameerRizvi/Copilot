@@ -28,9 +28,11 @@ function setCard(name, badge, nodes) {
   const card = $("card-" + name);
   const before = card.textContent;
   card.querySelector(".badge").textContent = badge || "";
-  card.querySelector(".body").replaceChildren(...nodes);
+  const body = card.querySelector(".body"), scrollTop = body.scrollTop;
+  body.replaceChildren(...nodes);
+  body.scrollTop = scrollTop;
   if (before !== card.textContent && card.dataset.filled === "1") {
-    const target = minimized.has(name) ? $("tab-" + name) : card;  // a minimized pop-up flashes its tab
+    const target = card;
     target.classList.remove("flash");
     void target.offsetWidth;  // restart the animation
     target.classList.add("flash");
@@ -39,27 +41,16 @@ function setCard(name, badge, nodes) {
   showPopup(name);
 }
 
-// ---- Pop-up window controls: drag by the title bar, minimize to a tab, close for the rest of the call
-const closed = new Set(), minimized = new Set();
+// ---- Pop-up controls: drag by the title bar; close for the rest of the call.
+const closed = new Set();
 
 function showPopup(name) {
-  if (!closed.has(name) && !minimized.has(name)) $("card-" + name).hidden = false;
-}
-
-function minimize(name) {
-  const card = $("card-" + name);
-  minimized.add(name);
-  card.hidden = true;
-  const tab = el("button", null, card.querySelector("h2").textContent);
-  tab.id = "tab-" + name;
-  tab.addEventListener("click", () => { minimized.delete(name); tab.remove(); card.hidden = false; });
-  $("tabs").append(tab);
+  if (!closed.has(name)) $("card-" + name).hidden = false;
 }
 
 $("stage").addEventListener("click", (e) => {
-  const card = e.target.closest(".popup"), name = card && card.id.slice(5);
-  if (e.target.classList.contains("min")) minimize(name);
-  else if (e.target.classList.contains("close")) { closed.add(name); card.hidden = true; }
+  const card = e.target.closest(".popup");
+  if (card && e.target.closest(".close")) { closed.add(card.id.slice(5)); card.hidden = true; }
 });
 
 $("stage").addEventListener("pointerdown", (e) => {
@@ -70,10 +61,10 @@ $("stage").addEventListener("pointerdown", (e) => {
   const move = (m) => {
     if (!card.classList.contains("dragged")) {
       if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 4) return;  // a plain click must not undock it
-      Object.assign(card.style, { width: r.width + "px" });
+      Object.assign(card.style, { width: r.width + "px", height: r.height + "px" });
       card.classList.add("dragged");
     }
-    card.style.left = Math.min(Math.max(m.clientX - dx, 0), Math.max(0, innerWidth - r.width)) + "px";  // keep –/× reachable
+    card.style.left = Math.min(Math.max(m.clientX - dx, 0), Math.max(0, innerWidth - r.width)) + "px";  // keep close reachable
     card.style.top = Math.min(Math.max(m.clientY - dy, 0), innerHeight - 40) + "px";
   };
   bar.addEventListener("pointermove", move);
@@ -82,8 +73,6 @@ $("stage").addEventListener("pointerdown", (e) => {
 
 function hidePopups() {
   closed.clear();
-  minimized.clear();
-  $("tabs").replaceChildren();
   document.querySelectorAll(".popup").forEach((p) => {
     p.hidden = true;
     p.classList.remove("dragged");
@@ -97,10 +86,67 @@ function hidePopups() {
   });
 }
 
+function formatDate(value) {
+  if (!value) return "Not available";
+  const date = new Date(value + "T00:00:00");
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function detail(label, value) {
+  const item = el("div", "detail");
+  item.append(el("dt", null, label), el("dd", null, value || "Not available"));
+  return item;
+}
+
+function customerProfile(c, security) {
+  const identity = el("div", "identity");
+  const avatar = el("div", "avatar", (c.name || "Customer").split(/\s+/).filter(Boolean).slice(0, 2).map(n => n[0]).join(""));
+  // Only local demo portraits are loaded; initials remain underneath on a missing image.
+  if (/^\/static\/photos\/[a-zA-Z0-9_-]+\.jpg$/.test(c.photo || "")) {
+    const photo = el("img");
+    photo.alt = "";
+    photo.addEventListener("error", () => photo.remove(), { once: true });
+    photo.src = c.photo;
+    avatar.append(photo);
+  }
+  const title = el("div");
+  title.append(el("p", "eyebrow", "DEMO BANK CUSTOMER"), el("p", "name", c.name), el("p", "muted", c.city));
+  identity.append(avatar, title);
+  const details = el("dl", "profile-details");
+  details.append(detail("CNIC", c.cnic_masked), detail("Date of birth", formatDate(c.dob)),
+    detail("Customer since", formatDate(c.customer_since)), detail("Address", c.address || c.city));
+  const question = el("div", "security-question");
+  question.append(el("p", "eyebrow", "SECURITY QUESTION"), el("p", null, security?.question || "Waiting for security question"));
+  const accounts = el("div", "accounts");
+  const list = Array.isArray(c.accounts) ? c.accounts : [];
+  accounts.append(el("h3", null, "Accounts" + (list.length ? ` · ${list.length}` : "")));
+  if (!list.length) accounts.append(el("p", "muted", "Account details are not available yet."));
+  for (const account of list) {
+    const item = el("article", "account");
+    const heading = el("div", "account-heading");
+    heading.append(el("h4", null, account.type), el("span", "account-status", account.status));
+    const balance = typeof account.balance === "number" && Number.isFinite(account.balance)
+      ? account.balance.toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
+    item.append(heading, el("p", "iban", account.iban_masked), el("p", "balance", `${account.currency || ""} ${balance}`));
+    const meta = el("dl", "account-meta");
+    meta.append(detail("Opened", formatDate(account.opened)), detail("Branch", account.branch));
+    item.append(meta);
+    accounts.append(item);
+  }
+  const nodes = [identity, details, question, accounts];
+  if (c.card) nodes.push(el("p", "card-note", `Debit card ••${c.card.last4} · ${c.card.type} · ${c.card.status}`));
+  return nodes;
+}
+
+async function readJSON(response) {
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 function render(s) {
   if (s.copilot_error) {  // keep the last good panels; transcript keeps playing
     els.banner.textContent = s.copilot_error === "LLM not configured"
-      ? "⚠ LLM not configured: add LLM_API_KEY to .env. The transcript keeps playing."
+      ? "Copilot unavailable: add LLM_API_KEY to .env. The transcript keeps playing."
       : "⚠ Copilot unavailable, retrying on the next line.";
     els.banner.hidden = false;
     return;
@@ -112,12 +158,7 @@ function render(s) {
   if (s.customer_status === "not_found") {
     setCard("customer", "", [el("p", "alert", "Customer not found. Check CNIC.")]);
   } else if (s.customer) {
-    const c = s.customer, card = c.card;
-    setCard("customer", "✓ auto-filled", [
-      el("p", "name", c.name),
-      el("p", "muted", `CNIC ${c.cnic_masked} · ${c.city}`),
-      el("p", null, `Debit card ••${card.last4} · ${card.status[0].toUpperCase() + card.status.slice(1)} · ${card.type}`),
-    ]);
+    setCard("customer", "Record found", customerProfile(s.customer, s.security));
   }
 
   // 2 Security
@@ -167,13 +208,17 @@ function askCopilot() {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ lines: lines.slice() }),
   })
-    .then((r) => r.json())
+    .then(readJSON)
     .then((s) => {
       if (id !== callId || seq <= lastRendered) return;  // stale call or out-of-order response
       lastRendered = seq;
       render(s);
     })
-    .catch(() => { if (id === callId) render({ copilot_error: "Copilot unavailable" }); });
+    .catch(() => {
+      if (id !== callId || seq <= lastRendered) return;
+      lastRendered = seq;
+      render({ copilot_error: "Copilot unavailable" });
+    });
 }
 
 function addLine(line, id, done, instant) {
@@ -261,7 +306,7 @@ function toggleRec(speaker) {
     const blob = new Blob(chunks, { type: r.mimeType });
     if (id !== callId || !blob.size) return;
     const reply = fetch("/api/transcribe", { method: "POST", headers: { "Content-Type": r.mimeType }, body: blob })
-      .then((x) => x.json()).catch(() => ({ text: "", error: "Speech-to-text unavailable" }));
+      .then(readJSON).catch(() => ({ text: "", error: "Speech-to-text unavailable" }));
     sttChain = sttChain.then(() => reply).then((res) => {  // append in recorded order
       if (id !== callId) return;
       if (res.error) showBanner("⚠ " + res.error);
@@ -344,7 +389,7 @@ async function endCall(scenarioId, id) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ scenario_id: scenarioId, lines, final_state: lastState || {} }),
     });
-    const data = await r.json();
+    const data = await readJSON(r);
     if (id !== callId) return;
     els.summaryList.replaceChildren(...data.summary.map((b) => el("li", null, b)));
     els.saved.textContent = "Transcript saved ✓ " + data.saved_as;
@@ -365,9 +410,9 @@ async function start() {
   if (els.select.value === "live") return startLive(id);
   let scenario;
   try {
-    scenario = await (await fetch("/api/scenarios/" + encodeURIComponent(els.select.value))).json();
+    scenario = await readJSON(await fetch("/api/scenarios/" + encodeURIComponent(els.select.value)));
   } catch {
-    if (id === callId) setLive(false);
+    if (id === callId) { setLive(false); showBanner("Scenario unavailable. Please try again."); }
     return;
   }
   if (id !== callId) return;
@@ -400,8 +445,8 @@ els.reset.addEventListener("click", () => {
 });
 
 els.start.disabled = true;  // until the scenario list has loaded
-fetch("/api/scenarios").then((r) => r.json()).then((list) => {
+fetch("/api/scenarios").then(readJSON).then((list) => {
   list.forEach((s) => els.select.append(new Option(s.title, s.id)));
   els.select.append(new Option("🎤 Live call (mic)", "live"));
   els.start.disabled = false;
-});
+}).catch(() => showBanner("Scenarios unavailable. Reload to try again."));

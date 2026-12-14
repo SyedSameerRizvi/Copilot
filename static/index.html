@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <div class="app-heading"><div class="brand-mark">D</div><div><strong>Demo Bank</strong><span>Customer service workspace</span></div><span class="demo-label">DEMO ENVIRONMENT</span></div>
   <header class="top" id="top">
     <div class="controls">
       <img src="/static/logo.png" alt="Demo Bank" width="28" height="28">
@@ -27,32 +28,42 @@
 
   <main class="layout">
     <div id="stage" class="stage">
-      <section id="card-customer" class="popup" hidden aria-label="Customer">
-        <header class="popup-bar"><h2>Customer</h2><span class="badge"></span>
-          <button class="min" aria-label="Minimize Customer">–</button><button class="close" aria-label="Close Customer">×</button></header>
+      <div class="workspace-empty"><span class="empty-symbol">D</span><h1>Ready for the next conversation</h1><p>Start a call. Customer details and guidance will appear as you listen.</p><span>Customer profile · Verification · Policy guidance</span></div>
+      <div class="popup-slot slot-customer">
+      <section id="card-customer" class="popup" hidden aria-label="Customer profile">
+        <header class="popup-bar"><h2>Customer profile</h2><span class="badge"></span>
+          <button class="close" aria-label="Close Customer profile">×</button></header>
         <div class="body"></div>
       </section>
+      </div>
+      <div class="popup-slot slot-security">
       <section id="card-security" class="popup" hidden aria-label="Security check">
         <header class="popup-bar"><h2>Security check</h2><span class="badge"></span>
-          <button class="min" aria-label="Minimize Security check">–</button><button class="close" aria-label="Close Security check">×</button></header>
+          <button class="close" aria-label="Close Security check">×</button></header>
         <div class="body"></div>
       </section>
+      </div>
+      <div class="popup-slot slot-request">
       <section id="card-request" class="popup" hidden aria-label="Request">
         <header class="popup-bar"><h2>Request</h2><span class="badge"></span>
-          <button class="min" aria-label="Minimize Request">–</button><button class="close" aria-label="Close Request">×</button></header>
+          <button class="close" aria-label="Close Request">×</button></header>
         <div class="body"></div>
       </section>
+      </div>
+      <div class="popup-slot slot-policy">
       <section id="card-policy" class="popup" hidden aria-label="Policy &amp; next steps">
         <header class="popup-bar"><h2>Policy &amp; next steps</h2><span class="badge"></span>
-          <button class="min" aria-label="Minimize Policy &amp; next steps">–</button><button class="close" aria-label="Close Policy &amp; next steps">×</button></header>
+          <button class="close" aria-label="Close Policy &amp; next steps">×</button></header>
         <div class="body"></div>
       </section>
+      </div>
+      <div class="popup-slot slot-summary">
       <section id="card-summary" class="popup summary" hidden aria-label="Call summary">
         <header class="popup-bar"><h2>Call summary</h2><span class="badge"></span>
-          <button class="min" aria-label="Minimize Call summary">–</button><button class="close" aria-label="Close Call summary">×</button></header>
+          <button class="close" aria-label="Close Call summary">×</button></header>
         <div class="body"><ul id="summary-list"></ul><p id="saved" class="saved"></p></div>
       </section>
-      <nav id="tabs" class="tabs" aria-label="Minimized pop-ups"></nav>
+      </div>
     </div>
 
     <section class="panel transcript-panel">

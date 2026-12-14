@@ -41,7 +41,7 @@ def test_seed_accounts(db):
 
 def test_find_customer_profile(db):
     c = find_customer("4210112345671", db)
-    assert c["photo"] == "/static/photos/C001.jpg"
+    assert c["photo"] is None  # no portrait yet, so the UI shows initials instead of a 404
     assert c["dob"] and c["address"] and c["customer_since"]
     a = c["accounts"][0]
     assert set(a) == {"type", "iban_masked", "currency", "balance", "status", "opened", "branch"}

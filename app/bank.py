@@ -7,6 +7,7 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DB_PATH = DATA_DIR / "bank.db"
 SEED_PATH = DATA_DIR / "customers.json"
+PHOTOS_DIR = DATA_DIR.parent / "static" / "photos"
 
 SCHEMA = """
 CREATE TABLE customers (
@@ -93,7 +94,7 @@ def find_customer(cnic, db_path=DB_PATH):
         "card": {"last4": r["card_last4"], "type": r["card_type"], "status": r["card_status"],
                  "intl_enabled": bool(r["intl_enabled"]), "daily_limit_pkr": r["daily_limit_pkr"]},
         "dob": r["dob"], "address": r["address"], "customer_since": r["customer_since"],
-        "photo": f"/static/photos/{r['id']}.jpg",
+        "photo": f"/static/photos/{r['id']}.jpg" if (PHOTOS_DIR / f"{r['id']}.jpg").exists() else None,
         "accounts": [{"type": a["type"], "iban_masked": mask_iban(a["iban"]), "currency": a["currency"],
                       "balance": a["balance"], "status": a["status"], "opened": a["opened"],
                       "branch": a["branch"]} for a in _query_all(

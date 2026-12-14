@@ -26,7 +26,8 @@ def build_state(lines, extract_fn=None, db_path=bank.DB_PATH, today=None):
 
     state["customer_status"] = "found"
     state["customer"] = {"name": c["name"], "cnic_masked": bank.mask_cnic(c["cnic"]),
-                         "city": c["city"], "card": c["card"]}
+                         "city": c["city"], "card": c["card"],
+                         **{k: c[k] for k in ("photo", "dob", "address", "customer_since", "accounts")}}
     a = ex["security_answers"]
     attempt, status = 1, bank.verify(c["id"], a[0] if a else None, 1, db_path)
     if status == "failed":  # one second chance with the customer's next question
